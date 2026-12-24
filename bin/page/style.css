@@ -776,8 +776,10 @@ mark,
 }
 
 .crew li {
-  display: flex;
-  gap: 10px;
+  display: grid;
+  grid-template-columns: 52px 1fr;
+  grid-template-rows: 1fr auto;
+  gap: 8px 10px;
   min-width: 0;
   padding: 8px;
   background: var(--surface);
@@ -788,6 +790,31 @@ mark,
 
 .crew li > div {
   min-width: 0;
+}
+
+.crew li > div:only-child,
+.crew .card-foot {
+  grid-column: 1 / -1;
+}
+
+.card-foot {
+  display: flex;
+  align-items: center;
+  min-height: 24px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line-soft);
+}
+
+.card-foot.only-staff {
+  display: none;
+}
+
+.writable .card-foot.only-staff {
+  display: flex;
+}
+
+.card-foot .staff.leave {
+  margin: 0 0 0 auto;
 }
 
 .crew .lead {
@@ -1352,15 +1379,19 @@ button:disabled {
 
 .marks {
   display: flex;
-  gap: 10px;
-  margin-top: 3px;
+  gap: 12px;
 }
 
 .mark-of {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
+  gap: 4px;
+  color: var(--ink-soft);
   font-size: 11px;
+}
+
+.mark-of:hover {
+  color: var(--link);
 }
 
 .icon {

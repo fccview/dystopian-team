@@ -73,6 +73,10 @@ export function teamParts(forum) {
     `
   }
 
+  const cardFoot = (saved, leave) =>
+    (saved || leave) &&
+    html`<div class="card-foot${!saved && ' only-staff'}">${saved}${leave}</div>`
+
   const card = ({ name, speciality }, { isLead, isStaff }) => html`
     <li${isLead && ' class="lead"'}>
       ${face(name)}
@@ -81,9 +85,8 @@ export function teamParts(forum) {
         <div>${escape(roleOf(name))}</div>
         ${speciality && html`<div class="small">${escape(speciality)}</div>`}
         <div class="small">${postCount(memberOf(name))}</div>
-        ${marks(name)}
-        ${isStaff && leaving(name, 'small')}
       </div>
+      ${cardFoot(marks(name), isStaff && leaving(name, 'small'))}
     </li>
   `
 
