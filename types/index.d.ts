@@ -48,6 +48,7 @@ declare module 'claude-code' {
       users: Shaped<Record<string, string>>
       typed: Shaped<string[]>
       shouts: Shaped<Message[]>
+      isShoutOpen: boolean
       shouting: Shaped<{ draft: string; round: number; isFilling: boolean } | null>
       minding: Shaped<Record<string, Minding>>
       webKey: string

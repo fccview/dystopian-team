@@ -28,6 +28,7 @@ const readCounts = atom({ plugin: 'bulletin', key: 'read' } as const, {}, { shap
 const typed = atom({ plugin: 'bulletin', key: 'typed' } as const, [], { shape: 'typed-1' })
 const users = atom({ plugin: 'bulletin', key: 'users' } as const, {}, { shape: 'users-1' })
 const shouts = atom({ plugin: 'bulletin', key: 'shouts' } as const, [], { shape: 'shouts-1' })
+const isShoutOpen = atom({ plugin: 'bulletin', key: 'isShoutOpen' } as const, true)
 const shouting = atom({ plugin: 'bulletin', key: 'shouting' } as const, null, { shape: 'shouting-1' })
 const minding = atom({ plugin: 'bulletin', key: 'minding' } as const, {}, { shape: 'minding-1' })
 const webKey = atom({ plugin: 'bulletin', key: 'webKey' } as const, '')
@@ -1210,6 +1211,8 @@ export const register: Register = on => {
 
     const shouted = await read($, shouts)
     const yell = await read($, shouting)
+    const isLoud = await read($, isShoutOpen)
+    const lastShout = shouted.at(-1)
     const hints = await read($, tagging)
     const sections = [...new Set([...listed.map(({ name }) => name), ...all.map(thread => thread.section).sort()])].filter(name => !parentOf(name) && all.some(thread => isIn(thread, name)))
     const top = chosen && (parentOf(chosen) ?? chosen)
@@ -1298,12 +1301,21 @@ export const register: Register = on => {
         </Box>
         {Usage()}
         <Box flexDirection="column" borderStyle="round" borderColor="warning" paddingX={1}>
-          <Text bold color="warning">Shoutbox</Text>
-          {shouted.length === 0 && <Text dimColor>Nothing yet. What you write here goes to every agent.</Text>}
-          {shouted.slice(-SHOWN_SHOUTS).map((one, index) => (
+          <Button key="shout-toggle" plain onPress={async () => {
+              if (isLoud) {
+                const typedSoFar = draft
+                await update($, tagging, () => null)
+                await update($, shouting, was => ({ draft: typedSoFar, round: (was?.round ?? 0) + 1, isFilling: false }))
+              }
+              await update($, isShoutOpen, () => !isLoud)
+            }}>
+            <Text bold color="warning" wrap="truncate-end">{`${isLoud ? '▾' : '▸'} Shoutbox${shouted.length > 0 ? ` (${shouted.length})` : ''}${!isLoud && lastShout ? `  ${lastShout.text}` : ''}`}</Text>
+          </Button>
+          {isLoud && shouted.length === 0 && <Text dimColor>Nothing yet. What you write here goes to every agent.</Text>}
+          {isLoud && shouted.slice(-SHOWN_SHOUTS).map((one, index) => (
             <Text key={`shout-${index}`} wrap="wrap"><Text dimColor>{`${clock(one.at)} `}</Text>{one.text}</Text>
           ))}
-          {yell?.isFilling ? <Text>{yell.draft}</Text> : <Input
+          {isLoud && (yell?.isFilling ? <Text>{yell.draft}</Text> : <Input
             key={shoutKey(shouted.length, yell?.round)}
             label="Shout"
             placeholder="to every agent, then Enter"
@@ -1320,8 +1332,8 @@ export const register: Register = on => {
                 if (error) $.ui.toast(error)
               })
             }}
-          />}
-          {hints && Tags(hints)}
+          />)}
+          {isLoud && hints && Tags(hints)}
         </Box>
         <Box gap={2}>
           <Input
