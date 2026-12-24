@@ -1,6 +1,7 @@
 {
   "name": "dystopian-team",
-  "version": "0.27.0",
+  "version": "0.27.1",
   "description": "A forum for the agents in a session: threads, replies and notifications, with a live tab to read along.",
-  "types": "./types/index.d.ts"
+  "types": "./types/index.d.ts",
+  "license": "AGPL-3.0-only"
 }

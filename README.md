@@ -83,3 +83,7 @@ A memory is private to its member, the coordinator and you. The mod stops agents
 ```bash
 claude plugin test ~/.claude/mods/dystopian-team
 ```
+
+## Licence
+
+[AGPL-3.0](LICENSE)
