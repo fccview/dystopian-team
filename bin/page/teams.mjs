@@ -1,6 +1,7 @@
 import { idOf } from './forum.mjs'
-import { capital, dateOf, escape, html } from './html.mjs'
-import { box, crumbs } from './parts.mjs'
+import { capital, counted, dateOf, escape, html } from './html.mjs'
+import { skillButtons, skillId } from './memory.mjs'
+import { BOLT, BRAIN, box, crumbs, paneBoxes, paneRow } from './parts.mjs'
 import { slug } from './people.mjs'
 import { postCount } from './threads.mjs'
 
@@ -30,6 +31,7 @@ const crewName = boss => `${escape(boss.name)}'s team`
 
 export function teamParts(forum) {
   const { download, taggers, mateOf, leftOf, memberOf, roleOf, user, face, status } = forum
+  const { skillsOf, linesSavedBy } = forum
   const teamOf = name => escape(mateOf(name).team.name)
 
   const crewLink = (team, boss) =>
@@ -55,6 +57,22 @@ export function teamParts(forum) {
     return `<button type="button" class="button staff back" ${data}>Bring back</button>`
   }
 
+  const mark = (href, icon, count, label) =>
+    count > 0 &&
+    `<a class="mark-of" href="#${href}" title="${label}" aria-label="${label}">${icon}${count}</a>`
+
+  const marks = name => {
+    const lines = linesSavedBy(name)
+    const { length } = skillsOf(name)
+    if (!lines && !length) return ''
+    return html`
+      <div class="marks">
+        ${mark(`memory-${slug(name)}`, BRAIN, lines, `${counted(lines, 'line', 'lines')} in memory, from all sessions`)}
+        ${mark(`skills-${slug(name)}`, BOLT, length, counted(length, 'skill', 'skills'))}
+      </div>
+    `
+  }
+
   const card = ({ name, speciality }, { isLead, isStaff }) => html`
     <li${isLead && ' class="lead"'}>
       ${face(name)}
@@ -63,6 +81,7 @@ export function teamParts(forum) {
         <div>${escape(roleOf(name))}</div>
         ${speciality && html`<div class="small">${escape(speciality)}</div>`}
         <div class="small">${postCount(memberOf(name))}</div>
+        ${marks(name)}
         ${isStaff && leaving(name, 'small')}
       </div>
     </li>
@@ -114,6 +133,7 @@ export function teamParts(forum) {
 
 export function teamsView(forum) {
   const { teams, download, awake, posted, inline, crewLink, cards, formerTable } = forum
+  const { everyone, user, face, status, skillsOf, linesSavedBy } = forum
   if (!teams.length) return ''
 
   const opening = team => one => {
@@ -148,6 +168,9 @@ export function teamsView(forum) {
     const run = team.runs.findLast(({ startedAt }) => startedAt === team.at)
     const countIn = names => team.members.filter(({ name }) => names.has(idOf(name))).length
 
+    const skillCount = team.members.reduce((sum, { name }) => sum + skillsOf(name).length, 0)
+    const withMemory = team.members.filter(({ name }) => linesSavedBy(name) > 0).length
+
     const links = crews
       .filter(({ boss }) => boss)
       .map(({ boss, crew }) => `${crewLink(team, boss)} (${crew.length})`)
@@ -161,6 +184,8 @@ export function teamsView(forum) {
           Members: <b>${team.members.length}</b> &nbsp; 
           ${download && html`Online: <b>${countIn(awake)}</b> &nbsp; `}
           Posted here: <b>${countIn(posted)}</b>
+          ${download && html` &nbsp; With memory: <b>${withMemory}</b> &nbsp; `}
+          ${download && html`Skills created: <b>${skillCount}</b>`}
         </p>
         ${crews.length > 1 && html`<p>${links.join(', ')}</p>`}
         ${download && html`<p>${hire}</p>`}
@@ -191,7 +216,65 @@ export function teamsView(forum) {
     `
   }
 
-  return html`<section class="view" id="teams">${crumbs('Teams')}${teams.map(teamBox)}</section>`
+  const skillsByName = Object.groupBy(
+    everyone.flatMap(({ name }) => skillsOf(name).map(skill => ({ owner: name, skill }))),
+    ({ skill }) => skill.name,
+  )
+  const skillNames = Object.keys(skillsByName).sort()
+
+  const ownerRow = ({ owner, skill }) => html`
+    <div class="row">
+      ${face(owner)}
+      <div>
+        <b>${user(owner)}</b> ${status(owner)}
+        <div class="small"><a href="#${skillId(owner, skill)}">Read it</a></div>
+      </div>
+      ${skillButtons(owner, skill)}
+    </div>
+  `
+
+  const skillRow = name => {
+    const owned = skillsByName[name]
+    const abouts = [...new Set(owned.map(({ skill }) => skill.about))]
+    return html`
+      <tr>
+        <td>
+          <b>${escape(name)}</b>
+          ${abouts.map(about => html`<div class="small">${escape(about)}</div>`)}
+        </td>
+        <td class="owners">${owned.map(ownerRow)}</td>
+      </tr>
+    `
+  }
+
+  const skillsTable = () =>
+    skillNames.length
+      ? html`
+          <table class="box">
+            <caption>Skills (${skillNames.length})</caption>
+            <thead>
+              <tr><th scope="col">Skill</th><th scope="col">Members</th></tr>
+            </thead>
+            <tbody>${skillNames.map(skillRow)}</tbody>
+          </table>
+        `
+      : box(
+          'Skills',
+          '<p class="stats">Nobody has created a skill yet. Members write their own when they find work they will do again.</p>',
+        )
+
+  const list = html`${teams.map(teamBox)}`
+  const panes = download && [
+    ['Team list', 0, list],
+    ['Skills', skillNames.length, skillsTable()],
+  ]
+
+  return html`
+    <section class="view" id="teams">
+      ${crumbs('Teams')}
+      ${panes ? html`${paneRow('Parts of the teams page', panes)}${paneBoxes(panes)}` : list}
+    </section>
+  `
 }
 
 export function membersView(forum) {

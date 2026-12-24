@@ -1,6 +1,6 @@
 import { byActivity, idOf, imagesIn, newest } from './forum.mjs'
 import { brief, dateOf, dayOf, escape, html } from './html.mjs'
-import { box, clip, crumbs, pagesOf } from './parts.mjs'
+import { box, clip, crumbs, pagesOf, paneBoxes, paneRow } from './parts.mjs'
 import { slug } from './people.mjs'
 import { bossIn, reportsIn, unledIn, worksOn } from './teams.mjs'
 
@@ -143,16 +143,6 @@ export function profileViews(forum) {
     `
   }
 
-  const paneButton = ([label, count], index) => html`
-    <button type="button" class="button" data-pane="${label}" aria-pressed="${index === 0 ? 'true' : 'false'}">
-      ${label}${count > 0 && ` (${count})`}
-    </button>
-  `
-
-  const paneRow = panes => html`
-    <div class="panes" role="group" aria-label="Parts of the profile">${panes.map(paneButton)}</div>
-  `
-
   const profile = one => {
     const { id, name, written, joined, received } = one
     const { rows, about, bio, crews } = teamInfo(name)
@@ -201,8 +191,8 @@ export function profileViews(forum) {
             </div>
           </div>
         </div>
-        ${panes.length > 1 && paneRow(panes)}
-        ${panes.map(([label, , inside]) => html`<div class="pane" data-pane="${label}">${inside}</div>`)}
+        ${panes.length > 1 && paneRow('Parts of the profile', panes)}
+        ${paneBoxes(panes)}
       </section>
     `
   }

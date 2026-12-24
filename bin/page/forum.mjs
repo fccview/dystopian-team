@@ -63,6 +63,12 @@ export function forumOf(given) {
   const known = new Map(everyone.map(one => [one.id, one]))
   const mateOf = name => mates.get(idOf(name))
 
+  const { minds = {} } = given
+  const skillsOf = name => minds[idOf(name)]?.skills ?? []
+
+  const linesSavedBy = name =>
+    (minds[idOf(name)]?.sessions ?? []).reduce((sum, { lines }) => sum + lines.length, 0)
+
   const leftOf = name => {
     const saved = mateOf(name)?.saved
     return ['retired', 'fired'].includes(saved?.status) ? saved : null
@@ -72,9 +78,9 @@ export function forumOf(given) {
     limits: [],
     taggers: {},
     board: '',
-    minds: {},
     shouts: [],
     ...given,
+    minds,
     teams,
     all,
     people,
@@ -85,6 +91,8 @@ export function forumOf(given) {
     byId: new Map(threads.map(thread => [thread.id, thread])),
     mateOf,
     leftOf,
+    skillsOf,
+    linesSavedBy,
     memberOf: name => known.get(idOf(name)),
     isHere: ({ name }) => !leftOf(name),
     roleOf: name =>

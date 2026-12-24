@@ -7,6 +7,9 @@ const mindState = mindView.querySelector('.state')
 let mind = null
 let isSure = false
 
+const SURE = 'Delete for good'
+const SURE_MS = 5000
+
 const tellMind = (text, isError) => {
   mindState.textContent = text
   mindState.classList.toggle('failed', !!isError)
@@ -70,13 +73,43 @@ mindDrop.addEventListener('click', () => {
 
   if (!isSure) {
     isSure = true
-    mindDrop.textContent = 'Delete for good'
+    mindDrop.textContent = SURE
     return
   }
 
   sendMind(mind.skill ? 'skill-drop' : 'drop')
 })
+
+const dropMind = async button => {
+  if (button.textContent !== SURE) {
+    button.textContent = SURE
+    setTimeout(() => {
+      if (!button.disabled) button.textContent = 'Delete'
+    }, SURE_MS)
+    return
+  }
+
+  const { name, session, line, skill } = JSON.parse(button.dataset.mind)
+  button.disabled = true
+
+  try {
+    const said = await post({
+      mind: { act: skill ? 'skill-drop' : 'drop', name, session, line, skill },
+    })
+
+    popup(said)
+    await refresh().catch(() => {})
+  } catch (error) {
+    popup(error.message, '', true)
+  } finally {
+    button.disabled = false
+    button.textContent = 'Delete'
+  }
+}
+
 document.addEventListener('click', event => {
+  const drop = event.target.closest('.mind-drop')
+  if (drop && event.detail < 2) dropMind(drop)
   const link = event.target.closest('.mind-edit')
   if (link) openMind(JSON.parse(link.dataset.mind))
   const part = event.target.closest('[data-part]')

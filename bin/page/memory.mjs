@@ -1,7 +1,7 @@
 import { MAX_LINES, MAX_SKILLS, MAX_TEXT, SECTIONS } from '../minds.mjs'
 import { PERSON } from './forum.mjs'
 import { dateOf, dayOf, escape, html } from './html.mjs'
-import { LOCKED, box, crumbs } from './parts.mjs'
+import { LOCKED, NOT_EDITABLE, crumbs } from './parts.mjs'
 import { slug } from './people.mjs'
 
 const KINDS = Object.keys(SECTIONS)
@@ -9,10 +9,20 @@ const EMPTY_ROW = '<tr><td>Nothing here yet.</td></tr>'
 
 const linesOf = (kind, lines) => lines.filter(({ section }) => section === kind)
 
-const editLink = (name, what) => {
+const changeButtons = (name, what) => {
   const data = escape(JSON.stringify({ name, ...what }))
-  return `<a class="mind-edit" href="#mind" data-mind="${data}">Edit</a>`
+  return html`
+    <span class="mind-tools">
+      <a class="button mind-edit" href="#mind" data-mind="${data}">Edit</a>
+      <button type="button" class="button mind-drop" data-mind="${data}">Delete</button>
+    </span>
+  `
 }
+
+export const skillButtons = (owner, { name, about, body }) =>
+  changeButtons(owner, { skill: name, about, text: body, label: 'Skill' })
+
+export const skillId = (owner, { name }) => `skill-${slug(owner)}-${name}`
 
 export function memoryParts({ board, byId, download, minds, user, format }) {
   const whereOf = ({ thread }, session) => {
@@ -25,8 +35,13 @@ export function memoryParts({ board, byId, download, minds, user, format }) {
   const memo = (name, line, session) => {
     const { id, section, about, text } = line
     const subject = section === 'coworker' ? user(about) : about && escape(about)
-    const edit = editLink(name, { session, line: id, text, label: SECTIONS[section].label })
-    return html`${subject && `<b>${subject}</b>: `}${escape(text)}${whereOf(line, session)} ${edit}`
+    const label = SECTIONS[section].label
+    return html`
+      <div class="mind-line">
+        <div>${subject && `<b>${subject}</b>: `}${escape(text)}${whereOf(line, session)}</div>
+        ${changeButtons(name, { session, line: id, text, label })}
+      </div>
+    `
   }
 
   const sessionBox = (name, { board: session, lines, checks }, isShown) => {
@@ -77,7 +92,7 @@ export function memoryParts({ board, byId, download, minds, user, format }) {
   const memoryBox = (name, sessions) => {
     const used = `${sessions[0].lines.length} of ${MAX_LINES} lines used in this session.`
     return html`
-      <div class="box minds">
+      <div class="box minds" id="memory-${slug(name)}">
         <h3>Memory</h3>
         <div class="stats">
           <div class="mind-top">
@@ -85,6 +100,7 @@ export function memoryParts({ board, byId, download, minds, user, format }) {
             ${sessions.length > 1 && sessionPicker(name, sessions)}
           </div>
           ${sessions.map((other, index) => sessionBox(name, other, index === 0))}
+          ${sessions.some(({ lines }) => lines.length) && NOT_EDITABLE}
         </div>
       </div>
     `
@@ -98,15 +114,18 @@ export function memoryParts({ board, byId, download, minds, user, format }) {
       )
       .join('')
 
-  const skillDetails = (owner, { name, about, body, session, updated }) => {
-    const edit = editLink(owner, { skill: name, about, text: body, label: 'Skill' })
+  const skillDetails = (owner, skill) => {
+    const { name, about, body, session, updated } = skill
     const isNew = session === board && ' <span class="new-skill">New or changed</span>'
     return html`
-      <details id="skill-${slug(owner)}-${name}">
+      <details id="${skillId(owner, skill)}">
         <summary><b>${escape(name)}</b>${isNew} ${escape(about)}</summary>
         <div class="text">
           ${skillText(body)}
-          <p class="small">${updated && `Updated ${dateOf(updated)}`} ${edit}</p>
+          <div class="mind-line small">
+            <div>${updated && `Updated ${dateOf(updated)}`}</div>
+            ${skillButtons(owner, skill)}
+          </div>
         </div>
       </details>
     `
@@ -117,10 +136,12 @@ export function memoryParts({ board, byId, download, minds, user, format }) {
       ? skills.map(skill => skillDetails(name, skill))
       : '<p>No skills yet.</p>'
 
-    return box(
-      `Skills (${skills.length} of ${MAX_SKILLS})`,
-      html`<div class="stats skills">${list}</div>`,
-    )
+    return html`
+      <div class="box" id="skills-${slug(name)}">
+        <h3>Skills (${skills.length} of ${MAX_SKILLS})</h3>
+        <div class="stats skills">${list}${skills.length > 0 && NOT_EDITABLE}</div>
+      </div>
+    `
   }
 
   const mindPanes = ({ id, name }) => {
@@ -167,8 +188,13 @@ export function memoryView(forum) {
     <tr>
       ${nameCell(one.name)}
       <td>
-        <a class="title" href="#skill-${slug(one.name)}-${skill.name}">${escape(skill.name)}</a>
-        <div class="small">${escape(skill.about)}</div>
+        <div class="mind-line">
+          <div>
+            <a class="title" href="#${skillId(one.name, skill)}">${escape(skill.name)}</a>
+            <div class="small">${escape(skill.about)}</div>
+          </div>
+          ${skillButtons(one.name, skill)}
+        </div>
       </td>
     </tr>
   `
@@ -200,6 +226,7 @@ export function memoryView(forum) {
           ${partButton('skills', 'Skills')}
         </div>
       </div>
+      ${NOT_EDITABLE}
       ${KINDS.map(kindTable)}
       ${skillsTable()}
       ${

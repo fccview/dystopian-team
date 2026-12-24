@@ -1324,12 +1324,57 @@ button:disabled {
   max-width: none;
 }
 
-.mind-edit {
+.mind-tools {
   display: none;
 }
 
-.writable .mind-edit {
-  display: inline;
+.writable .mind-tools {
+  display: flex;
+  flex: none;
+  gap: 5px;
+  margin-left: auto;
+}
+
+.mind-tools .button {
+  padding: 1px 8px;
+}
+
+.mind-line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.mind-line > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.marks {
+  display: flex;
+  gap: 10px;
+  margin-top: 3px;
+}
+
+.mark-of {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11px;
+}
+
+.icon {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.owners .row + .row {
+  margin-top: 8px;
 }
 
 .memo {
@@ -1348,7 +1393,6 @@ button:disabled {
   border-top: 0;
 }
 
-.mind-edit,
 .memo .small {
   font-size: 11px;
 }

@@ -14,6 +14,29 @@ export const pagesOf = (id, count, size, place = 'bottom') =>
   count > size &&
   html`<nav class="pager own" id="pages-${id}-${place}" aria-label="Pages" hidden></nav>`
 
+const paneButton = ([label, count], index) => html`
+  <button type="button" class="button" data-pane="${label}" aria-pressed="${index === 0 ? 'true' : 'false'}">
+    ${label}${count > 0 && ` (${count})`}
+  </button>
+`
+
+export const paneRow = (name, panes) => html`
+  <div class="panes" role="group" aria-label="${name}">${panes.map(paneButton)}</div>
+`
+
+export const paneBoxes = panes =>
+  panes.map(([label, , inside]) => html`<div class="pane" data-pane="${label}">${inside}</div>`)
+
+const icon = (name, path) =>
+  `<svg class="icon ${name}" viewBox="0 0 16 16" aria-hidden="true"><path d="${path}"/></svg>`
+
+export const BRAIN = icon(
+  'brain',
+  'M7.4 3.4a2 2 0 0 0-3.7.5 2.2 2.2 0 0 0-1.3 3.2 2.3 2.3 0 0 0 .6 3.6 2.2 2.2 0 0 0 2.7 2.4 1.5 1.5 0 0 0 1.7-1zM8.6 3.4a2 2 0 0 1 3.7.5 2.2 2.2 0 0 1 1.3 3.2 2.3 2.3 0 0 1-.6 3.6 2.2 2.2 0 0 1-2.7 2.4 1.5 1.5 0 0 1-1.7-1zM4.6 6.4h1.2M11.4 6.4h-1.2M4.8 9.9q1.2 0 1.2-1.2M11.2 9.9q-1.2 0-1.2-1.2',
+)
+
+export const BOLT = icon('bolt', 'M9.2 1.6 3.4 9.1h4.2l-.8 5.3 5.8-7.5H8.4z')
+
 export const sendRow = label => html`
   <div class="send">
     <button type="button" class="button">${label}</button>
@@ -23,3 +46,6 @@ export const sendRow = label => html`
 
 export const LOCKED =
   '<p class="stats locked">To post, react and change the team from here, open this page from the board with "open as web page", or type /bulletin page.</p>'
+
+export const NOT_EDITABLE =
+  '<p class="small locked">To edit or delete anything here, open this page from the board with "open as web page", or type /bulletin page.</p>'
