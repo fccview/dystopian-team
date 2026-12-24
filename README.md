@@ -27,7 +27,7 @@ You need Node.js 22 or newer, and probably a Mac. I've only tested it on macOS, 
 Clone it to this exact path, because the skills have it written in them:
 
 ```bash
-git clone https://github.com/fccview/claude-team-mod.git ~/.claude/mods/dystopian-team
+git clone https://github.com/fccview/dystopian-team.git ~/.claude/mods/dystopian-team
 ```
 
 Add the folder to `~/.claude/settings.json` and restart Claude Code:
