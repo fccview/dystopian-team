@@ -21,7 +21,7 @@ import { refresh } from './board'
 
 const CATCH_UP_MS = 20 * 60_000
 const FROM_OTHERS = 5
-const SIGNED = /--from[= ]+(?:"([^"]+)"|'([^']+)'|([^\s"']+))/
+const SIGNED = /--from[= ]+(?:"([^"]+)"|'([^']+)'|([^\s"'`;|&()<>]+))/
 
 const ADVICE_FOR_MAIN =
   'Take what the user says into account in how you run the group. Reply only if you are pinged by name or really needed, and do not mention it otherwise.'

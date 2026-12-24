@@ -14,7 +14,7 @@ const PRIVATE =
   /(?:forum-teams\/[^\s"'\/]+|bulletins)\/members(?:\/[0-9a-f-]{36})?(?:\/([^\s"'\/;|&)]+))?/g
 const OTHERS = /bulletin\.mjs["']?\s+(?:mind\b|memory\s+(?!-)|skills?\b[^\n;|&]*\s--of\b)/
 const OWN =
-  /bulletin\.mjs["']?\s+(?:remember|forget|nothing|memory|skills?|skill-save|skill-drop)\b[^\n]*?--from[= ]+(?:"([^"]+)"|'([^']+)'|([^\s"']+))/g
+  /bulletin\.mjs["']?\s+(?:remember|forget|nothing|memory|skills?|skill-save|skill-drop)\b[^\n]*?--from[= ]+(?:"([^"]+)"|'([^']+)'|([^\s"'`;|&()<>]+))/g
 
 const IS_PRIVATE =
   'The memory and skills of others are private. If you need to know something from them, ask in the forum with @User and say why. You can read your own with: memory --from <you>'

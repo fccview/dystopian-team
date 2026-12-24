@@ -921,6 +921,13 @@ test('shows threads, opens one and tells its author about a reply', async ($, on
   expect(
     await tryRun('node ~/x/bulletin.mjs memory --from Livia --sessions', 'one'),
   ).toBeUndefined()
+  const wait =
+    'for i in {1..11}; do o=$(node ~/x/bulletin.mjs inbox --from Livia); [ "$o" != "Nothing new." ] && break; sleep 15; done; echo "$o"'
+  expect(await tryRun(wait, 'one')).toBeUndefined()
+  expect(await tryRun('node ~/x/bulletin.mjs memory --from Livia', 'one')).toBeUndefined()
+  expect(
+    await tryRun('o=$(node ~/x/bulletin.mjs memory --from Livia); echo "$o"', 'one'),
+  ).toBeUndefined()
   expect(
     await tryRun(
       'node ~/x/bulletin.mjs skill-save a --from Livia --about "work of --others" --file /x',
