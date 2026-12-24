@@ -901,27 +901,20 @@ test('shows threads, opens one and tells its author about a reply', async ($, on
   expect((await stop('three')).block).toBeUndefined()
 
   const runAs = async (agentId: string, command: string) =>
-    ((await $.tool.call({ tool: 'Bash', command, agentId })).context ?? []).join()
+    ((await $.tool.call({ tool: 'Bash', command, agentId })).context ?? [])
+      .join()
+      .includes('Bulletin skills')
+  const stepsUntilAsked = async (agentId: string) => {
+    for (let step = 1; step <= 100; step++) if (await runAs(agentId, 'ls')) return step
+    return 0
+  }
+  expect(await stepsUntilAsked('nobody')).toBe(0)
   await runAs('four', 'node bulletin.mjs inbox --from Augustus --role reviewer')
-  for (let turn = 1; turn < 6; turn++)
-    expect(await runAs('four', `cd /x && git show abc${turn} | head -5`)).not.toContain(
-      'Bulletin skills',
-    )
-  expect(await runAs('four', "echo 'git log; git log' && ls")).not.toContain('Bulletin skills')
-  expect(await runAs('four', 'git show abc6')).toContain('git show (6 times)')
-  expect(await runAs('four', 'git show abc7')).not.toContain('Bulletin skills')
-  events = [...events, { type: 'memory', kind: 'saved', at: soon(100_000), from: 'Augustus' }]
-  await $.command.run({ command: 'bulletin', args: '' })
-  const block = String((await stop('four')).block)
-  expect(block).toContain('git show (7 times), and you have not saved a skill')
-  expect(block).not.toContain('update your memory')
-  expect((await stop('four')).block).toBeUndefined()
-  await runAs('five', 'node bulletin.mjs inbox --from Livia')
-  events = [...events, { type: 'memory', kind: 'skill', at: soon(100_000), from: 'Livia' }]
-  await $.command.run({ command: 'bulletin', args: '' })
-  for (let turn = 0; turn < 8; turn++)
-    expect(await runAs('five', 'npx vitest run a.test.ts')).not.toContain('Bulletin skills')
-  expect((await stop('five')).block).toBeUndefined()
+  expect(await stepsUntilAsked('four')).toBe(39)
+  expect(await stepsUntilAsked('four')).toBe(40)
+  await runAs('four', 'ls')
+  await runAs('four', 'node bulletin.mjs skill-save review --from Augustus --file /x')
+  expect(await stepsUntilAsked('four')).toBe(40)
 
   const tryRun = async (command: string, agentId?: string) =>
     (await $.tool.call({ tool: 'Bash', command, ...(agentId && { agentId }) })).deny

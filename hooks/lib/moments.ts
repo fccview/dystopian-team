@@ -35,10 +35,10 @@ export function momentsOf(events: Event[]): Moment[] {
   return found
 }
 
-export function keptIn(events: Event[], kinds = KEEPING): Map<string, string> {
+export function keptIn(events: Event[]): Map<string, string> {
   return new Map(
     events
-      .filter(({ type, kind = '' }) => type === 'memory' && kinds.includes(kind))
+      .filter(({ type, kind = '' }) => type === 'memory' && KEEPING.includes(kind))
       .map(({ from, at }) => [from.toLowerCase(), at]),
   )
 }

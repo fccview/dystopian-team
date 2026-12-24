@@ -1,7 +1,7 @@
 import type { Register } from 'claude-code'
 
 import { join, refresh } from './board/board'
-import { countWork, holdBack, keepOut, nudgeFor, skillNudgeFor } from './board/memory'
+import { holdBack, keepOut, nudgeFor, skillNudgeFor } from './board/memory'
 import { noteFor } from './board/notes'
 import { drawFaces, showPresence } from './board/people'
 import { pickTag } from './board/suggest'
@@ -51,10 +51,9 @@ export const register: Register = on => {
     const run = e.tool === 'Bash' && typeof command === 'string' ? command : ''
     const note = await noteFor($, e.agentId, run).catch(() => null)
     const loop = e.agentId ?? 'main'
-    if (run) countWork(loop, run)
     const name = (await readUsers($))[loop]
     const nudge = name ? await nudgeFor($, loop, name).catch(() => null) : null
-    const skillNudge = name ? await skillNudgeFor($, loop, name).catch(() => null) : null
+    const skillNudge = await skillNudgeFor($, loop, run).catch(() => null)
     const added = [note, nudge, skillNudge].filter(one => one !== null)
     return added.length ? { ...answer, context: [...(answer.context ?? []), ...added] } : answer
   })

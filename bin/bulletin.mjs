@@ -502,9 +502,7 @@ const mindNote = () => {
           'Your skills. Read one with: skill <name> --from <you>, before you do that kind of work:',
           ...skills.map(one => `  ${one.name}: ${one.about}`),
         ]
-      : [
-          'You have no skills yet. The second time you do the same kind of job, write it down as one.',
-        ]),
+      : []),
     ...(earlier
       ? [
           `You also have a memory of ${earlier} earlier ${earlier === 1 ? 'session' : 'sessions'}. Read those only when the user or your coordinator asks, with: memory --from <you> --sessions`,
@@ -1148,10 +1146,6 @@ const commands = {
     console.log(
       `Saved. Your memory has ${lines.length} of ${MAX_LINES} lines.\n${showLines(lines)}`,
     )
-    if (section === 'process')
-      console.log(
-        'If this is one step of a job you do again and again, save the whole job as a skill too, with skill-save. This line only covers this session.',
-      )
   },
   forget() {
     if (!from || isUser) fail(USAGE)

@@ -31,7 +31,6 @@ export async function refresh($: EngineInterface): Promise<void> {
     live.moments = momentsOf(events)
     await updateShouts($, () => shoutsOf(events))
     live.kept = keptIn(events)
-    live.skilled = keptIn(events, ['skill'])
     live.members = membersOf(events)
     const named = live.members.map(({ name, role }) => [name, role]).sort()
     const genders = events.flatMap(({ from, gender }) => (gender ? [[from, gender]] : []))
