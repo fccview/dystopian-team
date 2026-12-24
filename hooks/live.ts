@@ -11,6 +11,8 @@ export const live = {
   left: new Set<string>(),
   moments: [] as Moment[],
   kept: new Map<string, string>(),
+  skilled: new Map<string, string>(),
+  work: new Map<string, Map<string, number>>(),
   draft: '',
   searched: '',
   outbox: [] as Job[],

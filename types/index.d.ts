@@ -54,7 +54,13 @@ export type Category = { name: string; about?: string; parent?: string }
 
 export type Limit = { kind: string; percentUsed: number; resetsAt?: string }
 
-export type Minding = { since: string; nudged?: string; held?: string }
+export type Minding = {
+  since: string
+  nudged?: string
+  held?: string
+  skillNudged?: string
+  skillHeld?: string
+}
 
 export type Member = { name: string; role?: string; insert?: string }
 
