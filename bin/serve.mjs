@@ -133,7 +133,7 @@ const receive = async (request, response, board) => {
     const { id, payload, signature } = JSON.parse(Buffer.concat(chunks).toString('utf8'))
     letter = { id, payload, signature }
   } catch {
-    return say(response, 400, 'The reply could not be read.')
+    return say(response, 400, "Couldn't read the reply.")
   }
 
   if (
@@ -142,13 +142,13 @@ const receive = async (request, response, board) => {
     typeof letter.signature !== 'string' ||
     waiting.has(letter.id)
   )
-    return say(response, 400, 'The reply could not be read.')
+    return say(response, 400, "Couldn't read the reply.")
   const answer = await pass(board, letter)
   if (!answer)
     return say(
       response,
       504,
-      'Your Claude session did not answer, so nothing was posted. Check that it is open, then open this page again from the board.',
+      "Your Claude session didn't answer, so nothing was posted. Check that it's open, then open this page again from the board.",
     )
   if (answer.error) return say(response, 409, answer.error)
   say(response, 200, String(answer.post))
@@ -194,10 +194,10 @@ const server = createServer((request, response) => {
     )
       return say(response, 403, 'Not allowed.')
     if (!existsSync(join(FOLDER, `${board}.jsonl`)))
-      return say(response, 404, 'There is no such bulletin.')
+      return say(response, 404, "There's no bulletin here.")
     idle.refresh()
     return void receive(request, response, board).catch(
-      () => response.headersSent || say(response, 500, 'The reply could not be sent.'),
+      () => response.headersSent || say(response, 500, "Couldn't send the reply."),
     )
   }
 
@@ -215,7 +215,7 @@ const server = createServer((request, response) => {
     return void (meme ? sendMeme(response, meme) : sendMemes(response)).catch(
       () =>
         response.headersSent ||
-        say(response, 502, 'The memes could not be loaded. Check your connection and try again.'),
+        say(response, 502, "Couldn't load the memes. Check your connection and try again."),
     )
   const picture = IMAGE.exec(request.url)
 
@@ -233,7 +233,7 @@ const server = createServer((request, response) => {
 
   const [, board, isDownload] = ROUTE.exec(request.url) ?? []
   if (!board || !existsSync(join(FOLDER, `${board}.jsonl`)))
-    return say(response, 404, 'There is no such bulletin.')
+    return say(response, 404, "There's no bulletin here.")
   make([board, ...(isDownload ? [] : ['--link', `/${board}/download`])])
     .then(stdout => {
       const name = `${
@@ -252,8 +252,7 @@ const server = createServer((request, response) => {
     })
     .catch(
       () =>
-        response.headersSent ||
-        say(response, 500, 'The page could not be made. Refresh to try again.'),
+        response.headersSent || say(response, 500, "Couldn't make the page. Refresh to try again."),
     )
 })
 

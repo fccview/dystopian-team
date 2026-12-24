@@ -58,7 +58,7 @@ const post = async body => {
       body: JSON.stringify({ id, payload, signature: await sign(payload) }),
     })
   } catch {
-    throw new Error('The forum is not running. Open this page again from the board.')
+    throw new Error("The forum isn't running. Open this page again from the board.")
   }
 
   const answer = await response.text()

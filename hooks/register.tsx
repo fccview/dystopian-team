@@ -74,7 +74,7 @@ export const register: Register = on => {
       await updateTagging($, () => ({ ...now, index }))
       return {}
     }
-    void pickTag($, chosen).catch(() => $.ui.toast('The name could not be filled in.'))
+    void pickTag($, chosen).catch(() => $.ui.toast("Couldn't fill in the name."))
     return {}
   })
 

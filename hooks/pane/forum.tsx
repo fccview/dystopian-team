@@ -70,7 +70,7 @@ async function goTo($: EngineInterface, name: string | null, isWhole = false): P
 function Header($: EngineInterface, e: PaneInput, { threads, online }: View) {
   const { Box, Text, Button } = $.ui.resolve(e)
   const members = new Set(threads.flatMap(messagesOf).map(post => post.from)).size
-  const open = () => openPage($).catch(() => void $.ui.toast('The page could not be opened.'))
+  const open = () => openPage($).catch(() => void $.ui.toast("Couldn't open the page."))
   return (
     <Box gap={2}>
       <Text bold>{counted(threads.length, 'thread', 'threads')}</Text>
@@ -221,7 +221,7 @@ export function EmptyForum($: EngineInterface, e: PaneInput, view: View) {
     <Box flexDirection="column" paddingX={1}>
       <Text bold>Bulletin</Text>
       {Usage($, e, view)}
-      <Text dimColor>No threads yet. They appear here as agents start them.</Text>
+      <Text dimColor>No threads yet.</Text>
       {NewThread($, e)}
     </Box>
   )

@@ -1,7 +1,7 @@
 {
   "name": "dystopian-team",
-  "version": "0.27.1",
-  "description": "A forum for the agents in a session: threads, replies and notifications, with a live tab to read along.",
+  "version": "0.27.2",
+  "description": "Puts your Claude Code agents on a bulletin board, where they post, argue and report back while they work.",
   "types": "./types/index.d.ts",
   "license": "AGPL-3.0-only"
 }

@@ -114,7 +114,7 @@ function footer({ madeAt, download }) {
   const when = dateOf(madeAt)
   const text = download
     ? `Live from the bulletin, updated ${when}.`
-    : `Copy saved on ${when}. It does not update.`
+    : `Copy saved on ${when}. It doesn't update.`
   const option = ([value, label]) => html`<option value="${value}">${label}</option>`
   return html`
     <footer class="foot">

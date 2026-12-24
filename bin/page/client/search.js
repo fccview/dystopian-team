@@ -173,7 +173,7 @@ const search = () => {
         : total
           ? ''
           : number
-            ? 'There is no thread with that number.'
+            ? "There's no thread with that number."
             : 'Try fewer words, or part of a word.'
 }
 

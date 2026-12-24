@@ -27,7 +27,7 @@ export function attachmentsView({ all, pictures, user }) {
 
   const gallery = shots.length
     ? html`<ul class="gallery">${shots.map(shot)}</ul>`
-    : '<p class="stats">No images have been posted yet.</p>'
+    : '<p class="stats">No images yet.</p>'
 
   return html`
     <section class="view" id="attachments">

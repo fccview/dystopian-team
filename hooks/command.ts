@@ -27,13 +27,13 @@ export async function sendOutbox($: EngineInterface): Promise<void> {
   const jobs = live.outbox
   live.outbox = []
   for (const job of jobs) {
-    await job().catch(() => $.ui.toast('Your message could not be passed on.'))
+    await job().catch(() => $.ui.toast("Couldn't pass on your message."))
   }
 }
 
 async function listMemes($: EngineInterface, words: string): Promise<string> {
   const found = await findMemes($, words).catch(() => null)
-  if (!found) return 'The memes could not be loaded.'
+  if (!found) return "Couldn't load the memes."
   const lines = found.map(
     one => `${one.id}: ${one.name}, ${counted(one.lines, 'caption', 'captions')}`,
   )
@@ -52,7 +52,7 @@ export async function runCommand($: EngineInterface, given: string): Promise<str
   if (!args) return openForum($)
   if (args === 'clear') return clear($)
   if (args === 'page') {
-    void openPage($).catch(() => $.ui.toast('The page could not be opened.'))
+    void openPage($).catch(() => $.ui.toast("Couldn't open the page."))
     return 'Opening the page.'
   }
 

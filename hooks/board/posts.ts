@@ -93,7 +93,7 @@ export async function saveReply(
     `--text=${text}`,
   ])
   if (result.exitCode !== 0) {
-    return { error: `Your reply was not saved: ${reasonIn(result, 120)}` }
+    return { error: `Your reply wasn't saved: ${reasonIn(result, 120)}` }
   }
   await refresh($)
   const posts = messagesOf((await findThread()) ?? thread)
@@ -116,7 +116,7 @@ export async function replyAsPerson(
 export async function saveShout($: EngineInterface, text: string): Promise<string | null> {
   const person = await asPerson($, await newTypedKey($))
   const result = await runBulletin($, ['shout', ...person, `--text=${text}`])
-  if (result.exitCode !== 0) return `Your shout was not saved: ${reasonIn(result, 160)}`
+  if (result.exitCode !== 0) return `Your shout wasn't saved: ${reasonIn(result, 160)}`
   await refresh($)
   await submitTyped(
     $,
@@ -142,7 +142,7 @@ export async function saveReaction(
   const result = await runBulletin($, args)
   await refresh($)
   if (result.exitCode === 0) return null
-  return `Your reaction was not saved: ${reasonIn(result, 120)}`
+  return `Your reaction wasn't saved: ${reasonIn(result, 120)}`
 }
 
 export async function reactAsPerson(
@@ -185,7 +185,7 @@ async function makeCategory(
     wanted,
   ])
   if (result.exitCode === 0) return { name: wanted }
-  return { error: `The category was not created: ${reasonIn(result, 160)}` }
+  return { error: `The category wasn't created: ${reasonIn(result, 160)}` }
 }
 
 export async function saveThread(
@@ -209,11 +209,11 @@ export async function saveThread(
     `--text=${text}`,
   ])
   if (result.exitCode !== 0) {
-    return { error: `Your thread was not saved: ${reasonIn(result, 120)}` }
+    return { error: `Your thread wasn't saved: ${reasonIn(result, 120)}` }
   }
   await refresh($)
   const thread = (await readThreads($)).find(one => one.key === key)
-  if (!thread) return { error: 'Your thread was saved, but it could not be opened.' }
+  if (!thread) return { error: "Your thread was saved, but I couldn't open it." }
   await updateReadCounts($, now => ({ ...now, [thread.at]: 1 }))
   return { thread, post: 1 }
 }

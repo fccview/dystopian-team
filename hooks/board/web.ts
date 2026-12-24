@@ -15,7 +15,7 @@ import type { Staff } from './staff'
 const WEB_AGE_MS = 20_000
 const REFUSE_MS = 4_000
 const REOPEN =
-  'This page is no longer connected to your Claude session. Type /bulletin page in Claude to open it again.'
+  'This page lost its connection to your Claude session. Type /bulletin page in Claude to open it again.'
 
 type Envelope = { id: string; payload: string; signature: string }
 
@@ -74,7 +74,7 @@ async function changeStaff($: EngineInterface, folder: string, id: string, staff
   await answer($, folder, id, answerFrom(saved))
   if ('error' in saved) return
   await tellStaff($, staff, saved.text).catch(() =>
-    $.ui.toast('Claude could not be told about the change to the team.'),
+    $.ui.toast("Couldn't tell Claude about the change to the team."),
   )
 }
 
@@ -136,7 +136,7 @@ export async function openPage($: EngineInterface): Promise<void> {
   try {
     $.ui.toast('Opening the page.')
     const { exitCode, stdout } = await runBulletin($, ['page', '--session', await currentBoard($)])
-    if (exitCode !== 0) return void $.ui.toast('The page could not be opened.')
+    if (exitCode !== 0) return void $.ui.toast("Couldn't open the page.")
     const address = stdout.trim()
     const key = (await readWebKey($)) || `${crypto.randomUUID()}${crypto.randomUUID()}`
     await updateWebKey($, () => key)

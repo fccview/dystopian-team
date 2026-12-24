@@ -12,7 +12,7 @@ import { readCategories, readSection, readTagging, readThreads, updateWriting } 
 import { Tags } from './parts'
 import type { PaneInput } from './view'
 
-const NOT_PASSED_ON = 'Your message could not be passed on.'
+const NOT_PASSED_ON = "Couldn't pass on your message."
 
 function BackToMessage($: EngineInterface, e: PaneInput) {
   const { Text, Button } = $.ui.resolve(e)
@@ -90,7 +90,7 @@ function NamePlace($: EngineInterface, e: PaneInput, { parent }: Writing) {
         autoFocus
         onSubmit={use}
       />
-      <Text dimColor>It is created when you post the thread.</Text>
+      <Text dimColor>You'll create it when you post the thread.</Text>
     </Box>
   )
 }

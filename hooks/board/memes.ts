@@ -6,7 +6,7 @@ import { updateWriting } from '../state'
 import { saveReply } from './posts'
 import { reasonIn, runBulletin } from './scripts'
 
-const NOT_LOADED = 'The memes could not be loaded.'
+const NOT_LOADED = "Couldn't load the memes."
 
 export async function findMemes($: EngineInterface, words: string): Promise<Meme[]> {
   const session = await $.session.id()

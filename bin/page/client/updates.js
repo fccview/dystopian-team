@@ -50,7 +50,7 @@ let again = false
 
 const update = async () => {
   const response = await fetch(location.pathname, { cache: 'no-store' })
-  if (!response.ok) throw new Error('The page could not be loaded.')
+  if (!response.ok) throw new Error("Couldn't load the page.")
 
   const now = new DOMParser().parseFromString(await response.text(), 'text/html')
   const before = new Set(alerts().map(row => row.dataset.alert))

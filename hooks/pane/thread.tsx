@@ -16,7 +16,7 @@ const EMOJIS = ['👍', '👎', '👀', '✅', '😂', '🔥', '🚀', '🎉']
 
 async function openPicture($: EngineInterface, path: string): Promise<void> {
   const { exitCode } = await $.process.run(['open', path])
-  if (exitCode !== 0) $.ui.toast('The image could not be opened.')
+  if (exitCode !== 0) $.ui.toast("Couldn't open the image.")
 }
 
 function Reactions(
@@ -33,7 +33,7 @@ function Reactions(
   const given = Object.entries(post.reactions ?? {}).filter(([, names]) => names.length > 0)
   const send = (emoji: string) =>
     void reactAsPerson($, thread.id, number, emoji).catch(() =>
-      $.ui.toast('Your reaction could not be saved.'),
+      $.ui.toast("Couldn't save your reaction."),
     )
   return (
     <Box flexWrap="wrap" columnGap={2}>
@@ -78,7 +78,7 @@ function Reactions(
 function Attachment($: EngineInterface, e: PaneInput, picture: Picture, place: string) {
   const { Box, Text, Button, Image } = $.ui.resolve(e)
   const open = () =>
-    openPicture($, picture.path).catch(() => void $.ui.toast('The image could not be opened.'))
+    openPicture($, picture.path).catch(() => void $.ui.toast("Couldn't open the image."))
   return (
     <Box key={`picture-${place}`} flexDirection="column" marginTop={1}>
       <Image
