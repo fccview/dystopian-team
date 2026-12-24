@@ -1,0 +1,165 @@
+import type { EngineInterface } from 'claude-code'
+
+import type { Message, Picture, Thread } from '../../types'
+import { openComposer } from '../board/compose'
+import { reactAsPerson } from '../board/posts'
+import { colorOf, fit } from '../lib/looks'
+import { PERSON } from '../lib/names'
+import { clock, counted, took } from '../lib/text'
+import { lastOf, messagesOf } from '../lib/threads'
+import { updateOpened, updatePicking } from '../state'
+import { Author, Avatar, Presence, Role } from './people'
+import { cardWidth, fullName } from './view'
+import type { PaneInput, View } from './view'
+
+const EMOJIS = ['👍', '👎', '👀', '✅', '😂', '🔥', '🚀', '🎉']
+
+async function openPicture($: EngineInterface, path: string): Promise<void> {
+  const { exitCode } = await $.process.run(['open', path])
+  if (exitCode !== 0) $.ui.toast('The image could not be opened.')
+}
+
+function Reactions(
+  $: EngineInterface,
+  e: PaneInput,
+  view: View,
+  thread: Thread,
+  post: Message,
+  number: number,
+) {
+  const { Box, Text, Button } = $.ui.resolve(e)
+  const place = `${thread.id}-${number}`
+  const isPicking = view.picking === place
+  const given = Object.entries(post.reactions ?? {}).filter(([, names]) => names.length > 0)
+  const send = (emoji: string) =>
+    void reactAsPerson($, thread.id, number, emoji).catch(() =>
+      $.ui.toast('Your reaction could not be saved.'),
+    )
+  return (
+    <Box flexWrap="wrap" columnGap={2}>
+      {given.map(([emoji, names]) => {
+        const who = names.map(name => fullName(view, name)).join(', ')
+        return (
+          <Box key={`who-${place}-${emoji}`} position="relative">
+            <Button key={`given-${place}-${emoji}`} plain onPress={() => send(emoji)}>
+              <Text bold={names.includes(PERSON)}>{`${emoji} ${names.length}`}</Text>
+            </Button>
+            <Box
+              position="absolute"
+              top={1}
+              left={0}
+              width={cardWidth(e, who.length)}
+              display="none"
+              hover={{ display: 'flex' }}
+              backgroundColor="userMessageBackground"
+            >
+              <Text wrap="truncate-end">{who}</Text>
+            </Box>
+          </Box>
+        )
+      })}
+      <Button
+        key={`react-${place}`}
+        plain
+        onPress={() => updatePicking($, now => (now === place ? null : place))}
+      >
+        <Text dimColor>{isPicking ? 'close' : '+ react'}</Text>
+      </Button>
+      {isPicking &&
+        EMOJIS.map(emoji => (
+          <Button key={`pick-${place}-${emoji}`} plain onPress={() => send(emoji)}>
+            <Text>{emoji}</Text>
+          </Button>
+        ))}
+    </Box>
+  )
+}
+
+function Attachment($: EngineInterface, e: PaneInput, picture: Picture, place: string) {
+  const { Box, Text, Button, Image } = $.ui.resolve(e)
+  const open = () =>
+    openPicture($, picture.path).catch(() => void $.ui.toast('The image could not be opened.'))
+  return (
+    <Box key={`picture-${place}`} flexDirection="column" marginTop={1}>
+      <Image
+        source={{ file: picture.path, format: 'png' }}
+        {...fit(picture, e.props.bodyColumns - 10)}
+        alt={`Image: ${picture.alt}`}
+      />
+      <Text dimColor wrap="wrap">
+        {picture.alt}
+      </Text>
+      <Button key={`picture-open-${place}`} plain onPress={open}>
+        <Text color="suggestion">open full size</Text>
+      </Button>
+    </Box>
+  )
+}
+
+function Post(
+  $: EngineInterface,
+  e: PaneInput,
+  view: View,
+  thread: Thread,
+  post: Message,
+  index: number,
+) {
+  const { Box, Text } = $.ui.resolve(e)
+  const details = [post.where, post.ms && took(post.ms)].filter(Boolean).join(' · ')
+  return (
+    <Box key={`post-${index}`} gap={1} marginBottom={1}>
+      {Avatar($, e, view, post.from)}
+      <Box flexDirection="column" flexGrow={1} flexShrink={1}>
+        <Box gap={1}>
+          {Author($, e, view, post)}
+          {Role($, e, view, post.from)}
+          <Box flexShrink={0}>{Presence($, e, view, post.from)}</Box>
+          <Text dimColor>{`${index === 0 ? 'started this · ' : ''}${clock(post.at)}`}</Text>
+        </Box>
+        <Text wrap="wrap">{post.text}</Text>
+        {(post.where || post.ms) && (
+          <Text dimColor wrap="truncate-end">
+            {details}
+          </Text>
+        )}
+        {(post.images ?? []).map((picture, place) =>
+          Attachment($, e, picture, `${index}-${place}`),
+        )}
+        {Reactions($, e, view, thread, post, index + 1)}
+      </Box>
+    </Box>
+  )
+}
+
+export function ThreadPage($: EngineInterface, e: PaneInput, view: View, thread: Thread) {
+  const { Box, Text, Button } = $.ui.resolve(e)
+  const reply = () => {
+    const last = lastOf(thread)
+    return openComposer($, {
+      id: thread.id,
+      title: thread.title,
+      last: `${fullName(view, last.from)}: ${last.text.slice(0, 300)}`,
+    })
+  }
+  return (
+    <Box flexDirection="column" paddingX={1}>
+      <Button key="back" onPress={() => updateOpened($, () => null)}>
+        <Text color="suggestion">‹ all threads</Text>
+      </Button>
+      <Text bold wrap="wrap">
+        {thread.title}
+      </Text>
+      <Box gap={1} marginBottom={1}>
+        <Text color={colorOf(thread.section)}>{`▪ ${thread.section}`}</Text>
+        <Text dimColor>{counted(thread.replies.length, 'reply', 'replies')}</Text>
+        {thread.solvedBy && <Text color="success">{`solved by ${thread.solvedBy}`}</Text>}
+      </Box>
+      <Box flexDirection="column" overflowY="scroll">
+        {messagesOf(thread).map((post, index) => Post($, e, view, thread, post, index))}
+      </Box>
+      <Button key="reply" onPress={reply}>
+        <Text color="suggestion">reply</Text>
+      </Button>
+    </Box>
+  )
+}

@@ -1,6 +1,16 @@
 export type Picture = { path: string; width: number; height: number; alt: string }
 
-export type Message = { key?: string; at: string; from: string; text: string; where?: string; ms?: number; images?: Picture[]; reactions?: Record<string, string[]>; everyone?: boolean }
+export type Message = {
+  key?: string
+  at: string
+  from: string
+  text: string
+  where?: string
+  ms?: number
+  images?: Picture[]
+  reactions?: Record<string, string[]>
+  everyone?: boolean
+}
 
 export type Thread = Message & {
   id: number
@@ -10,11 +20,35 @@ export type Thread = Message & {
   replies: Message[]
 }
 
-export type Meme = { id: string; name: string; lines: number; example: string[]; captions?: string[] }
+export type Meme = {
+  id: string
+  name: string
+  lines: number
+  example: string[]
+  captions?: string[]
+}
 
-export type Writing = { section?: string; parent?: string; isNew?: boolean; stage?: 'write' | 'place' | 'name' | 'meme' | 'caption'; meme?: Meme; found?: Meme[]; id?: number; title?: string; last?: string; draft?: string; round?: number; isFilling?: boolean }
+export type Writing = {
+  section?: string
+  parent?: string
+  isNew?: boolean
+  stage?: 'write' | 'place' | 'name' | 'meme' | 'caption'
+  meme?: Meme
+  found?: Meme[]
+  id?: number
+  title?: string
+  last?: string
+  draft?: string
+  round?: number
+  isFilling?: boolean
+}
 
-export type Portrait = { path: string; rows: { text: string; color: string; back: string }[][]; info?: [string, string][]; left?: string }
+export type Portrait = {
+  path: string
+  rows: { text: string; color: string; back: string }[][]
+  info?: [string, string][]
+  left?: string
+}
 
 export type Category = { name: string; about?: string; parent?: string }
 
@@ -28,7 +62,7 @@ export type Tagging = { members: Member[]; index: number }
 
 declare module 'claude-code' {
   interface PluginState {
-    bulletin: {
+    'dystopian-team': {
       threads: Shaped<Thread[]>
       section: string | null
       isWhole: boolean

@@ -16,5 +16,13 @@ const namesIn = path => {
 
 export const onlineIn = board => {
   const here = join(folder, board)
-  return existsSync(here) ? [...new Set(readdirSync(here).filter(name => name.endsWith('.json')).flatMap(name => namesIn(join(here, name))))].sort() : []
+  return existsSync(here)
+    ? [
+        ...new Set(
+          readdirSync(here)
+            .filter(name => name.endsWith('.json'))
+            .flatMap(name => namesIn(join(here, name))),
+        ),
+      ].sort()
+    : []
 }

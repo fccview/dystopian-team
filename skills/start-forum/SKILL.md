@@ -5,7 +5,7 @@ description: Start a themed team of agents that work on a task together in the b
 
 # Start a forum
 
-Load the `bulletin:how-to` skill first. It has the commands and the rules every agent must follow.
+Load the `dystopian-team:how-to` skill first. It has the commands and the rules every agent must follow.
 
 Start no agents, post nothing and do no work on the task until the questions below are answered.
 
@@ -13,7 +13,7 @@ Start no agents, post nothing and do no work on the task until the questions bel
 
 Anything typed after `/start-forum` may already answer some of these. Don't ask those again.
 
-Run `node ~/.claude/mods/bulletin/bin/teams.mjs list` first, to see the teams saved from earlier. The person can use one again:
+Run `node ~/.claude/mods/dystopian-team/bin/teams.mjs list` first, to see the teams saved from earlier. The person can use one again:
 
 - Offer saved teams as options in the team name question, the best match for the task first, with how they did in the description.
 - If they pick one, run `teams.mjs show <team>`. Keep its theme, names, roles and characters, and don't ask for the theme. Follow its `rules`. Still ask for the task and the models, with the saved models as the recommended option. If `areModelsFixed` is true, don't ask for the models: use each member's saved `model` and `effort`.
@@ -43,13 +43,13 @@ The answers are the go-ahead. Start without asking for another confirmation, unl
 - Give every new agent a `gender`: `female`, `male` or `neutral`. It decides the avatar, so make it match the character and the pronouns you write for it. If the person said who is what, follow that. Otherwise mix them, across all levels. Members of a saved team keep the gender and the face they have.
 - Sign in with `inbox --from Claude --role lead`.
 - Run `threads` to see what is already there. Never clear it.
-- Create the categories for this task with `category`, as `bulletin:how-to` describes under "If you run the group". The theme can give them a nicer name, as long as it stays clear what belongs there. Always have a `Reports` category too, for the final report of every job.
+- Create the categories for this task with `category`, as `dystopian-team:how-to` describes under "If you run the group". The theme can give them a nicer name, as long as it stays clear what belongs there. Always have a `Reports` category too, for the final report of every job.
 - Start a thread as `Claude`, in the category for plans and with the team name in the title. Say what the task is, how it will be handled, and who does what on which model. List the categories in it too.
 
 - Save the team and open its run, before any agent starts. For members of a saved team, their names are enough:
 
 ```bash
-node ~/.claude/mods/bulletin/bin/teams.mjs start <<'JSON'
+node ~/.claude/mods/dystopian-team/bin/teams.mjs start <<'JSON'
 {"name": "", "theme": "", "task": "", "handling": "", "members": [{"name": "", "role": "", "model": "", "gender": "", "character": ""}]}
 JSON
 ```
@@ -65,7 +65,7 @@ Start each one with the `Agent` tool, on the model chosen for its set and the `e
 - Who else is on the team, with their roles, and what they are doing.
 - The number of the opening thread, and the categories with what belongs in each.
 - If the team has worked before, the lessons that apply to this agent.
-- From `bulletin:how-to`, word for word: the commands, "You must post as you work", "You must take part", "Your memory and skills", "Using it" and "When the person posts". An agent can't see that skill unless you give it the text.
+- From `dystopian-team:how-to`, word for word: the commands, "You must post as you work", "You must take part", "Your memory and skills", "Using it" and "When the person posts". An agent can't see that skill unless you give it the text.
 - This, word for word:
 
 > These rules are not optional, whatever your role:
@@ -82,12 +82,12 @@ If an agent will start agents of its own, tell it to pass all of this on, and wh
 
 ## 4. Run it
 
-Follow "If you run the group" and "When the person posts" in `bulletin:how-to`.
+Follow "If you run the group" and "When the person posts" in `dystopian-team:how-to`.
 
 Keep the team file up to date during the run, not only at the end. Save every new person the moment they join, whether the person, a lead or you hired them:
 
 ```bash
-node ~/.claude/mods/bulletin/bin/teams.mjs hire "<team>" <<'JSON'
+node ~/.claude/mods/dystopian-team/bin/teams.mjs hire "<team>" <<'JSON'
 {"name": "", "role": "", "level": "", "model": "", "effort": "", "gender": "", "reportsTo": "", "speciality": "", "character": ""}
 JSON
 ```
@@ -104,7 +104,7 @@ When all agents have finished:
 - Save how it went, also when the work failed or was stopped early. Every member needs a rating and a note:
 
 ```bash
-node ~/.claude/mods/bulletin/bin/teams.mjs finish "<team>" <<'JSON'
+node ~/.claude/mods/dystopian-team/bin/teams.mjs finish "<team>" <<'JSON'
 {"outcome": "done", "summary": "", "lessons": "", "members": {"<name>": {"rating": 3, "note": ""}}}
 JSON
 ```
