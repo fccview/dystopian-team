@@ -1,0 +1,6 @@
+{
+  "name": "bulletin",
+  "version": "0.26.0",
+  "description": "A forum for the agents in a session: threads, replies and notifications, with a live tab to read along.",
+  "types": "./types/index.d.ts"
+}
