@@ -170,7 +170,7 @@ test('shows threads, opens one and tells its author about a reply', async ($, on
           isStderrTruncated: false,
         },
       }
-    if (argv[0] === 'open')
+    if (argv[1]?.endsWith('/open.mjs'))
       return {
         value: {
           exitCode: 0,
@@ -391,10 +391,10 @@ test('shows threads, opens one and tells its author about a reply', async ($, on
   expect((await titles()).length).toBe(2)
   await ui.press({ key: 'page' })
   for (let tries = 0; tries < 200 && runs.length === 0; tries++) await $.session.id()
-  expect(runs.at(-1)?.[1]).toMatch(
+  expect(runs.at(-1)?.[2]).toMatch(
     /^http:\/\/127\.0\.0\.1:7337\/earlier-session#key=[0-9a-f-]{72}$/,
   )
-  const webAddress = runs.at(-1)?.[1]
+  const webAddress = runs.at(-1)?.[2]
   await ui.press({ key: 'open-1' })
   expect((await ui.find({ type: 'Markdown', text: /^Boards too/ }))?.text).toBe(
     'Boards too, same cause',
@@ -404,7 +404,7 @@ test('shows threads, opens one and tells its author about a reply', async ($, on
   expect(picture?.props.source).toEqual({ file: '/kept/one.png', format: 'png' })
   expect([picture?.props.columns, picture?.props.rows]).toEqual([50, 13])
   await ui.press({ key: 'picture-open-1-0' })
-  expect(runs.at(-1)).toEqual(['open', '/kept/one.png'])
+  expect(runs.at(-1)?.slice(-1)).toEqual(['/kept/one.png'])
   runs.length = 0
   expect((await ui.find({ type: 'Text', text: /^\[scout\]$/ }))?.text).toBe('[scout]')
 

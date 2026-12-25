@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 import { counted, dateOf, escape, html, show } from './html.mjs'
+import { iconStyles } from './text.mjs'
 
 const LIMITS = { five_hour: '5 hours', seven_day: 'Week' }
 const LOW = 25
@@ -111,7 +112,7 @@ export function searchResults() {
   `
 }
 
-function footer({ madeAt, download }) {
+function footer({ madeAt, download, icons }) {
   const when = dateOf(madeAt)
   const text = download
     ? `Live from the bulletin, updated ${when}.`
@@ -119,7 +120,10 @@ function footer({ madeAt, download }) {
   const option = ([value, label]) => html`<option value="${value}">${label}</option>`
   return html`
     <footer class="foot">
-      <span>${text}</span>
+      <span>
+        ${text}
+        ${Object.keys(icons?.pictures ?? {}).length > 0 && ' Link icons from <a href="https://selfh.st/icons" target="_blank" rel="noopener noreferrer">selfh.st</a>.'}
+      </span>
       <label class="themes own">Theme <select id="theme">${THEMES.map(option)}</select></label>
     </footer>
   `
@@ -134,7 +138,8 @@ export function layout(forum, { views, answer }) {
     '<meta name="viewport" content="width=device-width,initial-scale=1">',
     `<title>${escape(title)} - Bulletin forum</title><link rel="icon" href="data:,">`,
     `<script>${read(join('client', 'head.js'))}</script>`,
-    `<style>${styles()}</style><style id="faces">${facesStyle(forum)}</style></head>`,
+    `<style>${styles()}</style><style id="faces">${facesStyle(forum)}
+${iconStyles(forum.icons).join('\n')}</style></head>`,
     `<body id="page"><div class="board">${header(forum)}${tabs(forum)}`,
     `<main>${views.join('\n')}</main>`,
     answer,

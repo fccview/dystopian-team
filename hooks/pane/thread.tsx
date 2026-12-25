@@ -3,6 +3,7 @@ import type { EngineInterface } from 'claude-code'
 import type { Message, Picture, Thread } from '../../types'
 import { openComposer } from '../board/compose'
 import { reactAsPerson } from '../board/posts'
+import { openOutside } from '../board/scripts'
 import { colorOf, fit } from '../lib/looks'
 import { PERSON } from '../lib/names'
 import { clock, counted, took } from '../lib/text'
@@ -30,7 +31,7 @@ function textsOf(posts: Message[]): string[] {
 }
 
 async function openPicture($: EngineInterface, path: string): Promise<void> {
-  const { exitCode } = await $.process.run(['open', path])
+  const { exitCode } = await openOutside($, path)
   if (exitCode !== 0) $.ui.toast("Couldn't open the image.")
 }
 

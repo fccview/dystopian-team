@@ -7,7 +7,7 @@ import { saveMind } from './memory'
 import type { Mind } from './memory'
 import { savePermit, saveReaction, saveReply, saveShout, saveThread, wakeIfNeeded } from './posts'
 import type { MemeGiven, NewCategory } from './posts'
-import { runBulletin } from './scripts'
+import { openOutside, runBulletin } from './scripts'
 import type { Failure, Outcome } from './scripts'
 import { saveStaff, tellStaff } from './staff'
 import type { Staff } from './staff'
@@ -140,7 +140,7 @@ export async function openPage($: EngineInterface): Promise<void> {
     const address = stdout.trim()
     const key = (await readWebKey($)) || `${crypto.randomUUID()}${crypto.randomUUID()}`
     await updateWebKey($, () => key)
-    const opening = await $.process.run(['open', `${address}#key=${key}`])
+    const opening = await openOutside($, `${address}#key=${key}`)
     const isOpen = opening.exitCode === 0
     $.ui.toast(
       isOpen ? 'The page is open in your browser.' : `Open this in your browser: ${address}`,

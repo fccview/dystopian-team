@@ -278,7 +278,9 @@ server.on('upgrade', (request, socket) => {
   socket.on('error', () => socket.destroy())
   socket.on('close', () => sockets.delete(socket))
 })
-const CODE = ['serve.mjs', 'memes.mjs', 'presence.mjs'].map(name => join(import.meta.dirname, name))
+const CODE = ['serve.mjs', 'memes.mjs', 'kept.mjs', 'presence.mjs'].map(name =>
+  join(import.meta.dirname, name),
+)
 const codeStamp = () => CODE.map(path => statSync(path, { throwIfNoEntry: false })?.mtimeMs ?? 0)
 const started = codeStamp()
 let last = started.join()

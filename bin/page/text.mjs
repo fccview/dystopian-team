@@ -1,12 +1,11 @@
+import { refOf } from '../sites.mjs'
 import { escape, html } from './html.mjs'
 
 const FILE = String.raw`(?<![\w/.@-])(?:~?\/)?(?:[\w.@[\]()-]+\/)*[\w@[\]-][\w.@[\]-]*\.(?:tsx?|jsx?|mjs|cjs|json|ya?ml|sql|scss|css|html|md|sh|py|tf|txt|png|jsonl)(?::\d+(?:-\d+)?)?(?![\w/])`
 const TRAILING = /[.,;:!?)\]]+$/
-const REF =
-  /^https?:\/\/(?:www\.)?(?:github\.com|codeberg\.org)\/[^/]+\/([^/]+)\/(?:pulls?|issues|discussions)\/(\d+)/
-const COMMIT =
-  /^https?:\/\/(?:www\.)?(?:github\.com|codeberg\.org)\/[^/]+\/([^/]+)\/commit\/([\da-f]{7})/
-const GITHUB = /^https?:\/\/(?:www\.|gist\.)?github\.com(?:\/|$)/i
+const NUMBERED = /\/([^/]+)(?:\/-)?\/(pulls?|issues|discussions|merge_requests)\/(\d+)(?:\/|$)/
+const COMMIT = /\/([^/]+)(?:\/-)?\/commit\/([\da-f]{7})[\da-f]*(?:\/|$)/
+const TICKET = /^\/browse\/([A-Z][A-Z\d_]+-\d+)/
 const LONGEST_LINK = 60
 
 const HEADING = /^#{1,6}\s+(.+?)\s*#*$/
@@ -99,32 +98,48 @@ function tokensFor(names) {
 const namePattern = name =>
   `${name.replace(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`)}(?![\\p{L}\\p{N}_-])`
 
-function external(url, label) {
-  const address = escape(url)
-  const kind = GITHUB.test(url) ? ' class="github"' : ''
-  return `<a${kind} href="${address}" title="${address}" target="_blank" rel="noopener noreferrer">${escape(label)}</a>`
+const iconName = ref => `site-${ref.replace(/[^\w-]/g, '_')}`
+
+export function iconStyles({ pictures = {} } = {}) {
+  return Object.entries(pictures).map(([ref, { source, isPlain }]) =>
+    isPlain
+      ? `.${iconName(ref)}::before{background:var(--ink-soft);mask:url(${source}) center/contain no-repeat}`
+      : `.${iconName(ref)}::before{background:url(${source}) center/contain no-repeat}`,
+  )
 }
 
-function labelOf(url) {
-  const [, project, number] = REF.exec(url) ?? []
-  if (number) return `${project}#${number}`
-  const [, repo, commit] = COMMIT.exec(url) ?? []
+function labelOf(url, hasIcon) {
+  const path = url.replace(/^https?:\/\/[^/]+/, '').replace(/[?#].*$/, '')
+  const [, ticket] = TICKET.exec(path) ?? []
+  if (ticket) return ticket
+  const [, project, kind, number] = NUMBERED.exec(path) ?? []
+  if (number) return `${project}${kind === 'merge_requests' ? '!' : '#'}${number}`
+  const [, repo, commit] = COMMIT.exec(path) ?? []
   if (commit) return `${repo}@${commit}`
-  const short = url.replace(/^https?:\/\/(?:www\.)?(?:github\.com\/(?=.))?/, '').replace(/\/$/, '')
+  const isDeep = hasIcon && /^\/[^/]+\/[^/]/.test(path)
+  const start = isDeep ? /^https?:\/\/[^/]+\// : /^https?:\/\/(?:www\.)?/
+  const short = url.replace(start, '').replace(/\/$/, '')
   return short.length > LONGEST_LINK ? `${short.slice(0, 40)}...${short.slice(-15)}` : short
 }
 
-function link(found) {
-  const url = found.replace(TRAILING, '')
-  return external(url, labelOf(url)) + escape(found.slice(url.length))
-}
+export function textParts({ everyone, byId, user, icons }) {
+  const external = (url, label) => {
+    const address = escape(url)
+    const ref = refOf(url, icons)
+    const kind = ref ? ` class="site ${iconName(ref)}"` : ''
+    return `<a${kind} href="${address}" title="${address}" target="_blank" rel="noopener noreferrer">${escape(label)}</a>`
+  }
 
-function namedLink(found) {
-  const [, label, url] = /^\[(.+?)\]\((.+)\)$/.exec(found)
-  return external(url, label.replaceAll('`', ''))
-}
+  const link = found => {
+    const url = found.replace(TRAILING, '')
+    return external(url, labelOf(url, !!refOf(url, icons))) + escape(found.slice(url.length))
+  }
 
-export function textParts({ everyone, byId, user }) {
+  const namedLink = found => {
+    const [, label, url] = /^\[(.+?)\]\((.+)\)$/.exec(found)
+    return external(url, label.replaceAll('`', ''))
+  }
+
   const longNames = everyone
     .map(({ name }) => name)
     .filter(name => /\s/.test(name))

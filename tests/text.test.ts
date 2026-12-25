@@ -1,5 +1,6 @@
 import { expect, test } from 'claude-code/testing'
 
+import { isPlain, refForHost, refInTitle } from '../bin/sites.mjs'
 import { textParts } from '../bin/page/text.mjs'
 
 const { format } = textParts({
@@ -36,12 +37,44 @@ test('draws tables and quotes', () => {
   )
 })
 
-test('names links to code hosts, and marks the ones to GitHub', () => {
-  const pull = format('https://github.com/some/tool/pull/12.')
-  expect(pull).toContain('class="github"')
-  expect(pull).toContain('>tool#12</a>.')
+test('shortens links to code hosts and trackers', () => {
+  expect(format('https://github.com/some/tool/pull/12.')).toContain('>tool#12</a>.')
+  expect(format('https://git.example.com/a/tool/-/merge_requests/3')).toContain('>tool!3</a>')
+  expect(format('https://x.example.net/browse/ABC-12')).toContain('>ABC-12</a>')
   expect(format('https://github.com/some/tool/commit/0123456789')).toContain('>tool@0123456</a>')
-  expect(format('https://github.com/some/tool/')).toContain('>some/tool</a>')
-  expect(format('https://codeberg.org/some/tool/issues/3')).not.toContain('class="github"')
-  expect(format('https://github.com.example.net/a')).not.toContain('class="github"')
+  expect(format('https://github.com/some/tool/')).toContain('>github.com/some/tool</a>')
+})
+
+const REFS = {
+  gitlab: 'svg',
+  google: 'svg',
+  'google-docs': 'svg',
+  jira: 'svg',
+  grafana: 'svg',
+  'home-assistant': 'svg',
+}
+
+test('finds the icon of a site by its address or its title', () => {
+  expect(refForHost('gitlab.example.com', REFS)).toBe('gitlab')
+  expect(refForHost('docs.google.com', REFS)).toBe('google-docs')
+  expect(refForHost('www.google.co.uk', REFS)).toBe('google')
+  expect(refForHost('grafana.lan', REFS)).toBe('grafana')
+  expect(refForHost('192.168.1.2', REFS)).toBe(null)
+  expect(refForHost('constructor.com', REFS)).toBe(null)
+  expect(refInTitle('Welcome - Home Assistant', REFS)).toBe('home-assistant')
+  expect(refInTitle('grafana page', REFS)).toBe('grafana')
+})
+
+test('puts the icon on a link, and leaves unknown sites alone', () => {
+  const icons = {
+    hosts: { 'gitlab.com': 'gitlab' },
+    pictures: { gitlab: { source: 'data:,' }, jira: { source: 'data:,' } },
+  }
+  const parts = textParts({ everyone: [], byId: new Map(), user: () => '', icons })
+  expect(parts.format('https://gitlab.com/a')).toContain('class="site site-gitlab"')
+  expect(parts.format('https://gitlab.com/a/tool')).toContain('>a/tool</a>')
+  expect(parts.format('https://x.example.net/browse/ABC-12')).toContain('site-jira')
+  expect(parts.format('https://example.com/a')).not.toContain('class=')
+  expect(isPlain('<svg fill="#111"></svg>')).toBe(true)
+  expect(isPlain('<svg fill="#fc6d26"></svg>')).toBe(false)
 })

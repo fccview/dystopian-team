@@ -1,9 +1,8 @@
 #!/usr/bin/env node
-import { spawn, spawnSync } from 'node:child_process'
+import { spawn } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import {
   appendFileSync,
-  chmodSync,
   closeSync,
   existsSync,
   fstatSync,
@@ -294,41 +293,32 @@ const wanted = (id = positionals[1]) => {
 
 const MAX_IMAGES = 4
 const MAX_SIDE = 2000
-const sips = (...args) => spawnSync('sips', args, { encoding: 'utf8' })
 
-const sizeOf = path => {
-  const { stdout } = sips('-g', 'pixelWidth', '-g', 'pixelHeight', path)
-  const [width, height] = ['pixelWidth', 'pixelHeight'].map(name =>
-    Number(new RegExp(`${name}: (\\d+)`).exec(stdout ?? '')?.[1]),
-  )
-  return width > 0 && height > 0 ? { width, height } : null
-}
-
-const keepImage = (given, index) => {
+const keepImage = async (given, index) => {
+  const { kindOf, toPng } = await import('./images.mjs')
   const source = resolve(given)
   if (!existsSync(source)) fail(`There is no file ${source}.`)
-  const size =
-    sizeOf(source) ??
-    fail(`${source} is not an image that can be shown. Save it as PNG or JPEG first.`)
+  const bytes = readFileSync(source)
+  const saved =
+    (kindOf(bytes) && (await toPng(bytes, MAX_SIDE).catch(() => null))) ||
+    fail(`${source} is not an image that can be shown. Save it as PNG, JPEG, GIF or WebP first.`)
   const kept = join(folder, 'images', board)
   mkdirSync(kept, { recursive: true, mode: 0o700 })
   const path = join(kept, `${randomUUID()}.png`)
-  const isBig = Math.max(size.width, size.height) > MAX_SIDE
-  sips('-s', 'format', 'png', ...(isBig ? ['-Z', String(MAX_SIDE)] : []), source, '--out', path)
-  const saved = (existsSync(path) && sizeOf(path)) || fail(`${source} could not be saved as PNG.`)
-  chmodSync(path, 0o600)
-  return { path, ...saved, alt: alt[index].trim().slice(0, 300) }
+  writeFileSync(path, saved.png, { mode: 0o600 })
+  const { width, height } = saved
+  return { path, width, height, alt: alt[index].trim().slice(0, 300) }
 }
 
-const images = () => {
+const images = async () => {
   if (image.length > MAX_IMAGES) fail(`Add at most ${MAX_IMAGES} images to one message.`)
   if (alt.length !== image.length || alt.some(one => !one.trim()))
     fail('Give every --image its own --alt that says what it shows.')
-  return image.map(keepImage)
+  return Promise.all(image.map(keepImage))
 }
 
-const extras = () => {
-  const kept = images()
+const extras = async () => {
+  const kept = await images()
   return {
     ...(where && { where }),
     ...(Number(ms) > 0 && { ms: Number(ms) }),
@@ -580,28 +570,18 @@ const limitsNow = () => {
 const PAGE_IMAGE_SIDE = 1400
 const THUMB_SIDE = 160
 
-const embedded = paths => {
+const embedded = async paths => {
+  const { toJpeg } = await import('./images.mjs')
   const cache = join(folder, 'pages', board)
   mkdirSync(cache, { recursive: true, mode: 0o700 })
 
-  const shrink = (path, side, ending) => {
+  const shrink = async (path, side, ending) => {
     const small = join(cache, basename(path).replace(/\.png$/, ending))
 
     if (!existsSync(small) && existsSync(path)) {
-      const { width, height } = sizeOf(path) ?? { width: 0, height: 0 }
       const work = join(cache, `${randomUUID()}.jpg`)
-      sips(
-        '-s',
-        'format',
-        'jpeg',
-        '-s',
-        'formatOptions',
-        '80',
-        ...(Math.max(width, height) > side ? ['-Z', String(side)] : []),
-        path,
-        '--out',
-        work,
-      )
+      const jpeg = await toJpeg(readFileSync(path), side).catch(() => null)
+      if (jpeg) writeFileSync(work, jpeg, { mode: 0o600 })
       if (existsSync(work)) renameSync(work, small)
     }
 
@@ -609,15 +589,15 @@ const embedded = paths => {
     return existsSync(small) ? `data:image/jpeg;base64,${readFileSync(small, 'base64')}` : null
   }
 
-  const read = path => {
-    const [full, thumb] = [
-      shrink(path, PAGE_IMAGE_SIDE, '.jpg'),
-      shrink(path, THUMB_SIDE, '.thumb.jpg'),
-    ]
+  const read = async path => {
+    const full = await shrink(path, PAGE_IMAGE_SIDE, '.jpg')
+    const thumb = await shrink(path, THUMB_SIDE, '.thumb.jpg')
     return full && thumb ? [[path, { full, thumb }]] : []
   }
 
-  return Object.fromEntries(paths.flatMap(read))
+  const all = []
+  for (const path of paths) all.push(...(await read(path)))
+  return Object.fromEntries(all)
 }
 
 const PORTS = [7337, 7338, 7339, 7340]
@@ -788,7 +768,7 @@ const commands = {
         text: body(chosen),
         ...tagsAll(text),
         meme: chosen.id,
-        ...extras(),
+        ...(await extras()),
       })
     } finally {
       rmSync(drawn, { force: true })
@@ -801,6 +781,7 @@ const commands = {
   },
   async html() {
     const { pageOf } = await import('./page.mjs')
+    const { iconsFor } = await import('./icons.mjs')
     const { threads, categories, shouts } = load()
     const team = teammates()
     const teams = teamsHere()
@@ -825,7 +806,11 @@ const commands = {
             `data:image/png;base64,${readFileSync(faceOf(name, team[name]).path, 'base64')}`,
           ]),
         ),
-        pictures: embedded(posts.flatMap(post => post.images ?? []).map(one => one.path)),
+        pictures: await embedded(posts.flatMap(post => post.images ?? []).map(one => one.path)),
+        icons: await iconsFor(
+          join(folder, 'icons'),
+          [...posts, ...shouts].map(one => one.text),
+        ),
         madeAt: new Date().toISOString(),
         download: link,
         online: onlineIn(board),
@@ -918,7 +903,7 @@ const commands = {
   async new() {
     if (!from || !section || !title) fail(USAGE)
     const target = categoryFor(section)
-    const key = await withMeme(memeId, meme =>
+    const key = await withMeme(memeId, async meme =>
       write({
         type: 'thread',
         section: target,
@@ -926,7 +911,7 @@ const commands = {
         text: body(meme),
         ...tagsAll(text),
         ...(meme && { meme: meme.id }),
-        ...extras(),
+        ...(await extras()),
       }),
     )
     console.log(`Started thread ${load().threads.find(thread => thread.key === key).id}.${tip()}`)
@@ -934,14 +919,14 @@ const commands = {
   async reply() {
     if (!from) fail(USAGE)
     const thread = wanted()
-    await withMeme(memeId, meme =>
+    await withMeme(memeId, async meme =>
       write({
         type: 'reply',
         thread: thread.id,
         text: body(meme),
         ...tagsAll(text),
         ...(meme && { meme: meme.id }),
-        ...extras(),
+        ...(await extras()),
       }),
     )
     console.log(`Replied in ${heading(thread)}.${tip()}`)

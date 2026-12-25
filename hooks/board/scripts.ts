@@ -17,6 +17,10 @@ export async function runBulletin($: EngineInterface, args: string[], stdin?: st
   return stdin === undefined ? $.process.run(command) : $.process.run(command, { stdin })
 }
 
+export async function openOutside($: EngineInterface, target: string) {
+  return $.process.run(['node', `${$.plugin.root}/bin/open.mjs`, target])
+}
+
 export async function runTeams($: EngineInterface, args: string[], stdin: string) {
   return $.process.run(['node', `${$.plugin.root}/bin/teams.mjs`, ...args], { stdin })
 }
