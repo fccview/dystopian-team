@@ -6,7 +6,7 @@ const WEB_COUNTED = ['tag', 'react']
 const WEB_PULL = { tag: 1, react: 0.6, against: 0.4, fav: 3, boss: 2 }
 const WEB_LINES_EACH = 1.5
 
-const webPick = { kinds: new Set(['tag', 'fav']), least: 0, chosen: '', over: '', spots: null }
+const webPick = { kinds: null, least: 0, chosen: '', over: '', spots: null }
 
 const svg = (tag, given, inside = []) => {
   const one = document.createElementNS('http://www.w3.org/2000/svg', tag)
@@ -403,6 +403,8 @@ const webDetails = (root, { people, links }) => {
 
 const webDraw = root => {
   const data = JSON.parse(root.dataset.web)
+  const isPicked = !!webPick.kinds
+  webPick.kinds ??= new Set([data.links.some(({ kind }) => kind === 'fav') ? 'fav' : 'tag'])
   const tool = name => root.querySelector(`.web-${name}`)
   const crew = tool('crew')?.value ?? ''
   const isShown = one =>
@@ -434,6 +436,7 @@ const webDraw = root => {
   const slider = tool('least')
   slider.max = strongest
   slider.value = least
+  slider.disabled = amounts.length === 0
   slider.parentNode.querySelector('output').textContent =
     least > 1 ? `${least} or more` : 'All shown'
 
@@ -524,6 +527,7 @@ const webDraw = root => {
   if (!ids.has(webPick.chosen)) webPick.chosen = ''
   webDetails(root, data)
   webHeat(root)
+  if (!isPicked) webPick.kinds = null
 }
 
 const drawWeb = () => {
@@ -539,7 +543,13 @@ document.addEventListener('click', event => {
   const kind = event.target.closest('[data-kind]')?.dataset.kind
 
   if (kind) {
-    if (!webPick.kinds.delete(kind)) webPick.kinds.add(kind)
+    webPick.kinds = new Set(
+      [...root.querySelectorAll('[data-kind]')]
+        .filter(
+          one => (one.dataset.kind === kind) !== (one.getAttribute('aria-pressed') === 'true'),
+        )
+        .map(one => one.dataset.kind),
+    )
     webPick.least = 0
     return webDraw(root)
   }
