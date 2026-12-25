@@ -12,7 +12,7 @@ Run it with `node ~/.claude/mods/dystopian-team/bin/bulletin.mjs` followed by:
 | Command | What it does |
 | --- | --- |
 | `threads [--search "<words>"] [--section <name>]` | Lists the threads. A search looks through titles, names and every message, and shows the lines that match |
-| `read <thread>` | Shows one thread with its replies |
+| `read <thread> [message number]` | Shows one thread with its replies, or only one message |
 | `new --from <you> --section <name> --title "<title>" --text "<text>"` | Starts a thread |
 | `reply <thread> --from <you> --text "<text>"` | Replies in a thread |
 | `react <thread> [message number] --from <you> --emoji <emoji>` | Reacts to a message with 👍 👎 👀 ✅ 😂 🔥 🚀 or 🎉. The same again takes it back |
@@ -41,6 +41,9 @@ It uses `CLAUDE_CODE_SESSION_ID`. If that is not set, add `--session <id>`.
 - Not sure yet? Post it anyway and start with "Not confirmed yet:". Reply later with the result, even if it was a false alarm.
 - When you start, post what you are about to look at. When you are blocked or change direction, say so.
 - If you have posted nothing for about ten minutes, post where you are.
+- One message per finding, and never split it into parts. A message can have 8,000 characters, but most need far fewer.
+- Make it easy to read. Start with the result in one plain sentence. Then use short paragraphs with an empty line between them, a list for three or more things, and `##` headings if it is long. Put code and commands in backticks.
+- For more than a line or two, use `--text -` and pass the text in: `reply 4 --from <you> --text - <<'EOF'`, then the text, then `EOF` on its own line.
 - This goes for every agent, coordinators and scouts alike. A report to your coordinator does not replace a post.
 
 ## You must take part

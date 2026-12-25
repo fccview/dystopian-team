@@ -508,13 +508,58 @@ dd {
 }
 
 .text {
-  font-size: 13px;
-  line-height: 1.65;
-  max-width: 78ch;
+  font-size: 14px;
+  line-height: 1.6;
+  max-width: 84ch;
 }
 
 .text p {
-  margin: 0 0 10px;
+  margin: 0 0 12px;
+}
+
+.text p.line {
+  margin-bottom: 5px;
+}
+
+.text h4 {
+  margin: 18px 0 6px;
+  font-size: 15px;
+  line-height: 1.35;
+  color: var(--heading);
+}
+
+.text > :first-child {
+  margin-top: 0;
+}
+
+.text hr {
+  margin: 14px 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
+.text code {
+  padding: 1px 3px;
+  border: 0;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.grid {
+  margin: 0 0 12px;
+  overflow-x: auto;
+}
+
+.grid table {
+  width: auto;
+  border: 1px solid var(--line);
+}
+
+.grid th,
+.grid td {
+  padding: 5px 10px;
+  font-size: 13px;
+  overflow-wrap: normal;
 }
 
 .text ul,
@@ -524,7 +569,13 @@ dd {
 }
 
 .text li {
-  margin: 0 0 4px;
+  margin: 0 0 6px;
+}
+
+.text li > ul,
+.text li > ol,
+.text li > p {
+  margin: 5px 0 0;
 }
 
 .text > :last-child {
@@ -609,6 +660,10 @@ blockquote {
   background: var(--quote);
   border: 1px solid var(--line);
   border-left: 4px solid var(--quote-line);
+}
+
+blockquote > :last-child {
+  margin-bottom: 0;
 }
 
 figure {

@@ -12,7 +12,23 @@ import { Author, Avatar, Presence, Role } from './people'
 import { cardWidth, fullName } from './view'
 import type { PaneInput, View } from './view'
 
+const DRAWN = 60_000
+const CUT = 300
+
 const EMOJIS = ['👍', '👎', '👀', '✅', '😂', '🔥', '🚀', '🎉']
+
+function textsOf(posts: Message[]): string[] {
+  let used = 0
+  return posts
+    .toReversed()
+    .map(({ text }) => {
+      used += text.length
+      return used <= DRAWN || text.length <= CUT
+        ? text
+        : `${text.slice(0, CUT)}... (the rest is on the web page)`
+    })
+    .toReversed()
+}
 
 async function openPicture($: EngineInterface, path: string): Promise<void> {
   const { exitCode } = await $.process.run(['open', path])
@@ -103,8 +119,9 @@ function Post(
   thread: Thread,
   post: Message,
   index: number,
+  text: string,
 ) {
-  const { Box, Text } = $.ui.resolve(e)
+  const { Box, Text, Markdown } = $.ui.resolve(e)
   const details = [post.where, post.ms && took(post.ms)].filter(Boolean).join(' · ')
   return (
     <Box key={`post-${index}`} gap={1} marginBottom={1}>
@@ -116,7 +133,7 @@ function Post(
           <Box flexShrink={0}>{Presence($, e, view, post.from)}</Box>
           <Text dimColor>{`${index === 0 ? 'started this · ' : ''}${clock(post.at)}`}</Text>
         </Box>
-        <Text wrap="wrap">{post.text}</Text>
+        <Markdown text={text} />
         {(post.where || post.ms) && (
           <Text dimColor wrap="truncate-end">
             {details}
@@ -133,6 +150,8 @@ function Post(
 
 export function ThreadPage($: EngineInterface, e: PaneInput, view: View, thread: Thread) {
   const { Box, Text, Button } = $.ui.resolve(e)
+  const posts = messagesOf(thread)
+  const texts = textsOf(posts)
   const reply = () => {
     const last = lastOf(thread)
     return openComposer($, {
@@ -155,7 +174,7 @@ export function ThreadPage($: EngineInterface, e: PaneInput, view: View, thread:
         {thread.solvedBy && <Text color="success">{`solved by ${thread.solvedBy}`}</Text>}
       </Box>
       <Box flexDirection="column" overflowY="scroll">
-        {messagesOf(thread).map((post, index) => Post($, e, view, thread, post, index))}
+        {posts.map((post, index) => Post($, e, view, thread, post, index, texts[index] ?? ''))}
       </Box>
       <Button key="reply" onPress={reply}>
         <Text color="suggestion">reply</Text>

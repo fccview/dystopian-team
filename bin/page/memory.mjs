@@ -106,14 +106,6 @@ export function memoryParts({ board, byId, download, minds, user, format }) {
     `
   }
 
-  const skillText = body =>
-    body
-      .split(/^(#{1,4} .*)$/m)
-      .map((part, index) =>
-        index % 2 ? `<h4>${escape(part.replace(/^#+ /, ''))}</h4>` : format(part.trim()),
-      )
-      .join('')
-
   const skillDetails = (owner, skill) => {
     const { name, about, body, session, updated } = skill
     const isNew = session === board && ' <span class="new-skill">New or changed</span>'
@@ -121,7 +113,7 @@ export function memoryParts({ board, byId, download, minds, user, format }) {
       <details id="${skillId(owner, skill)}">
         <summary><b>${escape(name)}</b>${isNew} ${escape(about)}</summary>
         <div class="text">
-          ${skillText(body)}
+          ${format(body)}
           <div class="mind-line small">
             <div>${updated && `Updated ${dateOf(updated)}`}</div>
             ${skillButtons(owner, skill)}

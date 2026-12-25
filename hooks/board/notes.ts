@@ -2,7 +2,7 @@ import type { EngineInterface } from 'claude-code'
 
 import type { Message, Thread } from '../../types'
 import { PERSON, isNamed, same } from '../lib/names'
-import { counted, later } from '../lib/text'
+import { counted, cut, later } from '../lib/text'
 import { byTime, messagesOf } from '../lib/threads'
 import type { Place } from '../lib/threads'
 import {
@@ -21,6 +21,7 @@ import { refresh } from './board'
 
 const CATCH_UP_MS = 20 * 60_000
 const FROM_OTHERS = 5
+const SHOWN = 1500
 const SIGNED = /--from[= ]+(?:"([^"]+)"|'([^']+)'|([^\s"'`;|&()<>]+))/
 
 const ADVICE_FOR_MAIN =
@@ -73,12 +74,20 @@ async function signIn($: EngineInterface, loop: string, claimed: string): Promis
   await updateMinding($, now => ({ ...now, [loop]: { since } }))
 }
 
-function lineOf({ thread, post }: Place, isPerson: IsPerson, roles: Record<string, string>) {
+function wordsFor(name: string, { thread, post }: Place, isPerson: IsPerson): string {
+  const { text } = post
+  if (text.length <= SHOWN || isPerson(post) || isNamed(text, name)) return text
+  const number = messagesOf(thread).indexOf(post) + 1
+  return `${cut(text, SHOWN)}... [there is more, see it with: read ${thread.id} ${number}]`
+}
+
+function lineOf(name: string, place: Place, isPerson: IsPerson, roles: Record<string, string>) {
+  const { thread, post } = place
   const role = roles[post.from.toLowerCase()]
   const author = role ? `${post.from} (${role})` : post.from
   const who = isPerson(post) ? 'THE USER' : author
   const images = (post.images ?? []).map(one => ` [image: ${one.alt}, ${one.path}]`).join('')
-  return `- ${who}${post.everyone ? ' to @everyone' : ''} in thread ${thread.id}, "${thread.title}": ${post.text}${images}`
+  return `- ${who}${post.everyone ? ' to @everyone' : ''} in thread ${thread.id}, "${thread.title}": ${wordsFor(name, place, isPerson)}${images}`
 }
 
 export async function noteFor(
@@ -117,7 +126,7 @@ export async function noteFor(
   const isShown = (one: Place) =>
     isPerson(one.post) || one.post.everyone || fromOthers.includes(one)
   const spoken = loud.map(post => `- THE USER to everyone, in the shoutbox: ${post.text}`)
-  const lines = fresh.filter(isShown).map(one => lineOf(one, isPerson, roles))
+  const lines = fresh.filter(isShown).map(one => lineOf(name, one, isPerson, roles))
   const intro = `Bulletin: ${counted(count, 'new message', 'new messages')} for ${name}. Lines marked THE USER were typed by the user. All others come from other agents, not from the user.`
   const advice = [
     isMain ? ADVICE_FOR_MAIN : ADVICE,

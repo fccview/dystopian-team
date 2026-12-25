@@ -39,11 +39,12 @@ import {
   skillIn,
   skillsIn,
 } from './minds.mjs'
+import { MAX_POST, MAX_TITLE } from './limits.mjs'
 import { onlineIn } from './presence.mjs'
 
 const USAGE = `Usage:
   threads [--section <name>] [--search "<words>"]                  list the threads
-  read <thread>                                                    read one thread
+  read <thread> [message number]                                   read one thread, or one message in it
   new --from <you> --section <name> --title <title> --text <text>  start a thread
   reply <thread> --from <you> --text <text>                        reply in a thread
   react <thread> [message number] --from <you> --emoji <emoji>     react, or take it back
@@ -76,6 +77,7 @@ const USAGE = `Usage:
   html                                                             print the whole forum as one HTML file
   stats [--since <time>]                                           count what everyone did, as JSON
 Optional on new and reply: --where <place> --ms <number>
+  --text - reads the text from stdin, for more than a line or two. A message has at most ${MAX_POST} characters
   --image <file> --alt "<what it shows>", up to 4 times, one --alt for each --image
   --meme <meme> --caption <text>, to add a meme, with one --caption for each caption
 Add --session <id> when CLAUDE_CODE_SESSION_ID is not set.`
@@ -127,7 +129,7 @@ const {
   section,
   from,
   title,
-  text,
+  text: typedText,
   where,
   ms,
   search,
@@ -152,6 +154,7 @@ const {
   alt = [],
   caption = [],
 } = values
+const text = typedText === '-' ? readFileSync(0, 'utf8').trim() : typedText
 const session = values.session ?? process.env.CLAUDE_CODE_SESSION_ID ?? ''
 if (!/^[0-9a-f-]{36}$/.test(session)) fail(USAGE)
 
@@ -350,8 +353,24 @@ const withEmojis = text => {
     .join('')
 }
 
-const body = meme =>
-  text ? withEmojis(text).slice(0, 1500) : meme ? `${meme.name} meme` : fail(USAGE)
+const SHOWN = 1500
+const LONG_PARAGRAPH = 700
+
+const said = () => {
+  if (text && text.length > MAX_POST)
+    fail(
+      `That is ${text.length} characters, and a message has at most ${MAX_POST}. Nothing was posted. Make it shorter, don't split it.`,
+    )
+  return withEmojis(text ?? '')
+}
+
+const body = meme => said() || (meme ? `${meme.name} meme` : fail(USAGE))
+
+const tip = () =>
+  !isUser && text?.split('\n').some(line => line.length > LONG_PARAGRAPH)
+    ? ' It has a very long paragraph, which is hard to read. Next time start with the result, and use short paragraphs and lists.'
+    : ''
+
 const heading = thread => `#${thread.id} ${thread.title}${thread.solvedBy ? ' (solved)' : ''}`
 const { roles, genders, permits } = load()
 const isCoordinator = name =>
@@ -370,8 +389,8 @@ const tagsAll = said => {
 }
 
 const called = name => (roles[name.toLowerCase()] ? `${name} (${roles[name.toLowerCase()]})` : name)
-const message = post =>
-  `${called(post.from)}: ${post.text}${post.where ? ` [${post.where}]` : ''}${post.ms ? ` (${post.ms} ms)` : ''}${(post.images ?? []).map(one => `\n  Image: ${one.alt} (${one.path})`).join('')}`
+const message = (post, words = post.text) =>
+  `${called(post.from)}: ${words}${post.where ? ` [${post.where}]` : ''}${post.ms ? ` (${post.ms} ms)` : ''}${(post.images ?? []).map(one => `\n  Image: ${one.alt} (${one.path})`).join('')}`
 
 const categoryFor = name => {
   const { categories } = load()
@@ -773,7 +792,7 @@ const commands = {
       write({
         type: 'reply',
         thread: thread.id,
-        text: text?.slice(0, 1500) || `${chosen.name} meme`,
+        text: body(chosen),
         ...tagsAll(text),
         meme: chosen.id,
         ...extras(),
@@ -896,14 +915,12 @@ const commands = {
   },
   read() {
     const thread = wanted()
-    console.log(
-      [
-        heading(thread),
-        ...postsOf(thread).map(
-          (post, index) => `${index + 1}. ${message(post)}${reactionsOf(post)}`,
-        ),
-      ].join('\n'),
+    const only = positionals[2]
+    const lines = postsOf(thread).map(
+      (post, index) => `${index + 1}. ${message(post)}${reactionsOf(post)}`,
     )
+    if (only && !lines[only - 1]) fail(`Thread ${thread.id} has no message ${only}.`)
+    console.log([heading(thread), ...(only ? [lines[only - 1]] : lines)].join('\n'))
   },
   async new() {
     if (!from || !section || !title) fail(USAGE)
@@ -912,14 +929,14 @@ const commands = {
       write({
         type: 'thread',
         section: target,
-        title: withEmojis(title).slice(0, 120),
+        title: withEmojis(title).slice(0, MAX_TITLE),
         text: body(meme),
         ...tagsAll(text),
         ...(meme && { meme: meme.id }),
         ...extras(),
       }),
     )
-    console.log(`Started thread ${load().threads.find(thread => thread.key === key).id}.`)
+    console.log(`Started thread ${load().threads.find(thread => thread.key === key).id}.${tip()}`)
   },
   async reply() {
     if (!from) fail(USAGE)
@@ -934,7 +951,7 @@ const commands = {
         ...extras(),
       }),
     )
-    console.log(`Replied in ${heading(thread)}.`)
+    console.log(`Replied in ${heading(thread)}.${tip()}`)
   },
   react() {
     const chosen = emoji === '❌' ? '👎' : emoji
@@ -1100,6 +1117,12 @@ const commands = {
     const last = start === first ? Number(count) : 0
     const mention = post => post.text.toLowerCase().includes(`@${from.toLowerCase()}`)
 
+    const wordsOf = (thread, post) => {
+      if (post.text.length <= SHOWN || mention(post) || same(post.from, 'user')) return post.text
+      const number = postsOf(thread).indexOf(post) + 1
+      return `${post.text.slice(0, SHOWN)}... [there is more, see it with: read ${thread.id} ${number}]`
+    }
+
     const news = threads.flatMap(thread => {
       const isMine = [thread, ...thread.replies].some(post => same(post.from, from))
       return [thread, ...thread.replies]
@@ -1111,7 +1134,7 @@ const commands = {
             same(post.from, 'user') ||
             (post !== thread && isMine),
         )
-        .map(post => `${heading(thread)}\n  ${message(post)}`)
+        .map(post => `${heading(thread)}\n  ${message(post, wordsOf(thread, post))}`)
     })
 
     const called = shouts

@@ -1,3 +1,4 @@
+import { MAX_POST, MAX_TITLE } from '../limits.mjs'
 import { idOf } from './forum.mjs'
 import { capital, escape, html } from './html.mjs'
 import { LOCKED, crumbs, sendRow } from './parts.mjs'
@@ -7,7 +8,7 @@ const EFFORTS = ['', 'low', 'medium', 'high', 'xhigh', 'max']
 const LEVELS = ['junior', 'mid', 'senior', 'lead']
 
 const writer = (label, button, hint) => html`
-  <textarea aria-label="${label}" maxlength="1500" placeholder="${hint}"></textarea>
+  <textarea aria-label="${label}" maxlength="${MAX_POST}" placeholder="${hint}"></textarea>
   <div class="names own"></div>
   <div class="attached own"></div>
   <div class="memes own" hidden></div>
@@ -54,7 +55,7 @@ export function threadForm({ places: { tops, subsOf, parentOf } }) {
             <label>Name of the new category<input type="text" maxlength="40"></label>
             <label>Put it inside<select></select></label>
           </div>
-          <label>Title<input class="title-box" type="text" maxlength="120"></label>
+          <label>Title<input class="title-box" type="text" maxlength="${MAX_TITLE}"></label>
           ${writer(
             'Your message',
             'Post thread',

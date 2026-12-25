@@ -5,23 +5,84 @@ const TRAILING = /[.,;:!?)\]]+$/
 const REF = /^https?:\/\/(?:github\.com|codeberg\.org)\/[^/]+\/([^/]+)\/(pulls?|issues)\/(\d+)/
 const LONGEST_LINK = 60
 
-const KINDS = [
-  ['ul', /^\s*[-*•]\s+/],
-  ['ol', /^\s*\d+[.)]\s+/],
-  ['quote', /^\s*>\s?/],
-]
+const HEADING = /^#{1,6}\s+(.+?)\s*#*$/
+const RULE = /^\s*(?:-{3,}|\*{3,}|_{3,})\s*$/
+const QUOTE = /^\s*>\s?/
+const ITEM = /^(\s*)([-*•]|\d+[.)])\s+/
+const DIVIDER = /^\s*\|?\s*:?-+:?\s*(?:\|\s*:?-+:?\s*)+\|?\s*$/
 
-const markerOf = kind => KINDS.find(([name]) => name === kind)[1]
+const isBlank = line => line.trim() === ''
+const indentOf = line => /^\s*/.exec(line)[0].length
 
-const kindOf = line => {
-  if (line.trim() === '') return 'gap'
-  return KINDS.find(([, pattern]) => pattern.test(line))?.[0] ?? 'p'
+const itemIn = line => {
+  const found = RULE.test(line) ? null : ITEM.exec(line)
+  if (!found) return null
+  const [marker, { length: indent }, sign] = found
+  return { marker, indent, number: /^\d/.test(sign) ? Number.parseInt(sign, 10) : null }
+}
+
+const isTable = (line, next) => line.includes('|') && DIVIDER.test(next ?? '')
+
+const cellsOf = line =>
+  line
+    .trim()
+    .replace(/^\||\|$/g, '')
+    .split(/(?<!\\)\|(?=(?:[^`]*`[^`]*`)*[^`]*$)/)
+    .map(cell => cell.trim().replaceAll('\\|', '|'))
+
+const lengthOf = (lines, isInside) => {
+  const end = lines.findIndex((line, index) => !isInside(line, index))
+  return end === -1 ? lines.length : end
+}
+
+function itemLength(lines, first) {
+  const isNumbered = first.number !== null
+
+  const isInside = (line, index) => {
+    if (index === 0) return true
+    if (isBlank(line)) {
+      const next = lines.slice(index).find(one => !isBlank(one))
+      return next !== undefined && indentOf(next) > first.indent
+    }
+    if (indentOf(line) > first.indent) return true
+    const item = itemIn(line)
+    return isNumbered && item?.number === null && !isBlank(lines[index - 1])
+  }
+
+  return lengthOf(lines, isInside)
+}
+
+function takeList(lines) {
+  const { number, indent } = itemIn(lines[0])
+  const items = []
+  let used = 0
+
+  for (;;) {
+    const gap = lines.slice(used).findIndex(line => !isBlank(line))
+    const start = used + Math.max(gap, 0)
+    const item = gap === -1 ? null : itemIn(lines[start])
+    const isNext = item && item.indent <= indent && (item.number === null) === (number === null)
+    if (!isNext) return { items, used, isNumbered: number !== null }
+
+    const length = itemLength(lines.slice(start), item)
+    const [head, ...rest] = lines.slice(start, start + length)
+    const edge = Math.min(...rest.filter(line => !isBlank(line)).map(indentOf))
+    items.push({
+      number: item.number,
+      head: head.slice(item.marker.length),
+      rest: rest.map(line => line.slice(edge)),
+    })
+    used = start + length
+  }
 }
 
 function tokensFor(names) {
   const parts = [
     String.raw`\x60[^\x60\n]+\x60`,
+    String.raw`\[[^\]\n]+\]\(https?:\/\/(?:[^\s()]|\([^\s()]*\))+\)`,
     String.raw`\*\*[^*\n]+\*\*`,
+    String.raw`~~[^~\n]+~~`,
+    String.raw`(?<![^\s(])\*(?=[\p{L}\p{N}])[^*\n]*(?<=\S)\*(?=$|[\s,;:!?)"']|\.(?!\w))`,
     String.raw`https?:\/\/[^\s<>"'\x60]+`,
     String.raw`(?<![\w/])@(?:${[...names, ''].join('|')}[\p{L}\p{N}_-]+)`,
     String.raw`\bthreads? #?\d+`,
@@ -54,14 +115,9 @@ function link(found) {
   return external(url, label) + rest
 }
 
-function groupLines(text) {
-  return text.split('\n').reduce((groups, line) => {
-    const kind = kindOf(line)
-    const last = groups.at(-1)
-    if (last?.kind === kind) last.lines.push(line)
-    else groups.push({ kind, lines: [line] })
-    return groups
-  }, [])
+function namedLink(found) {
+  const [, label, url] = /^\[(.+?)\]\((.+)\)$/.exec(found)
+  return external(url, label.replaceAll('`', ''))
 }
 
 export function textParts({ everyone, byId, user }) {
@@ -81,6 +137,9 @@ export function textParts({ everyone, byId, user }) {
   const token = found => {
     if (found.startsWith('`')) return `<code>${escape(found.slice(1, -1))}</code>`
     if (found.startsWith('**')) return `<b>${inline(found.slice(2, -2))}</b>`
+    if (found.startsWith('~~')) return `<s>${inline(found.slice(2, -2))}</s>`
+    if (found.startsWith('*')) return `<i>${inline(found.slice(1, -1))}</i>`
+    if (found.startsWith('[')) return namedLink(found)
     if (/^https?:/i.test(found)) return link(found)
     if (/^@everyone$/i.test(found)) return `<b class="all">${escape(found)}</b>`
     if (found.startsWith('@')) return user(found.slice(1), found)
@@ -94,17 +153,65 @@ export function textParts({ everyone, byId, user }) {
       .map((part, index) => (index % 2 ? token(part) : escape(part)))
       .join('')
 
-  const drawBlock = ({ kind, lines }) => {
-    if (kind === 'gap') return ''
-    if (kind === 'p') return `<p>${lines.map(inline).join('<br>')}</p>`
-    const bare = lines.map(line => inline(line.replace(markerOf(kind), '')))
-    if (kind === 'quote') return `<blockquote>${bare.join('<br>')}</blockquote>`
-    const first = kind === 'ol' ? Number(/\d+/.exec(lines[0])[0]) : 1
-    const start = first === 1 ? '' : ` start="${first}"`
-    return `<${kind}${start}>${bare.map(line => `<li>${line}</li>`).join('')}</${kind}>`
+  const drawItem = ({ number, head, rest }, index, all) => {
+    const isInOrder = index === 0 || number === null || number === all[index - 1].number + 1
+    const value = isInOrder ? '' : ` value="${number}"`
+    return `<li${value}>${inline(head)}${draw(rest)}</li>`
   }
 
-  const blocks = text => groupLines(text).map(drawBlock).join('')
+  const drawTable = ([head, , ...rows]) => {
+    const row = (line, tag) =>
+      `<tr>${cellsOf(line)
+        .map(cell => `<${tag}>${inline(cell)}</${tag}>`)
+        .join('')}</tr>`
+    const body = rows.map(line => row(line, 'td')).join('')
+    return html`<div class="grid"><table><thead>${row(head, 'th')}</thead><tbody>${body}</tbody></table></div>`
+  }
+
+  const drawLine = (line, next) => {
+    const isLast = next === undefined || isBlank(next)
+    return `<p${isLast ? '' : ' class="line"'}>${inline(line.trim())}</p>`
+  }
+
+  const nextBlock = lines => {
+    const [line, next] = lines
+    if (isBlank(line)) return ['', 1]
+    if (HEADING.test(line)) return [`<h4>${inline(HEADING.exec(line)[1])}</h4>`, 1]
+    if (RULE.test(line)) return ['<hr>', 1]
+
+    if (QUOTE.test(line)) {
+      const used = lengthOf(lines, one => QUOTE.test(one))
+      const inside = lines.slice(0, used).map(one => one.replace(QUOTE, ''))
+      return [`<blockquote>${draw(inside)}</blockquote>`, used]
+    }
+
+    if (isTable(line, next)) {
+      const used = lengthOf(lines, one => one.includes('|'))
+      return [drawTable(lines.slice(0, used)), used]
+    }
+
+    if (itemIn(line)) {
+      const { items, used, isNumbered } = takeList(lines)
+      const start = isNumbered && items[0].number !== 1 ? ` start="${items[0].number}"` : ''
+      const tag = isNumbered ? 'ol' : 'ul'
+      return [`<${tag}${start}>${items.map(drawItem).join('')}</${tag}>`, used]
+    }
+
+    return [drawLine(line, next), 1]
+  }
+
+  const draw = lines => {
+    const drawn = []
+    let rest = lines
+    while (rest.length) {
+      const [block, used] = nextBlock(rest)
+      drawn.push(block)
+      rest = rest.slice(used)
+    }
+    return drawn.join('')
+  }
+
+  const blocks = text => draw(text.replaceAll('\t', '    ').split('\n'))
 
   const codeBlock = text =>
     html`<div class="code"><b>Code:</b><pre>${escape(text.trim())}</pre></div>`

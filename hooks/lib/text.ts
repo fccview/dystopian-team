@@ -13,4 +13,10 @@ export const counted = (count: number, one: string, many: string) =>
 export const later = (...times: (string | undefined)[]): string =>
   times.reduce<string>((last, one) => (one && one > last ? one : last), '')
 
+export function cut(text: string, length: number): string {
+  if (text.length <= length) return text
+  const start = text.slice(0, length)
+  return start.slice(0, Math.max(start.search(/\s\S*$/), length - 100))
+}
+
 export const oneLine = (text: string) => text.replace(/\s+/g, ' ')

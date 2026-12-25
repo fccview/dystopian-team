@@ -386,7 +386,7 @@ test('shows threads, opens one and tells its author about a reply', async ($, on
   expect(await buttons()).toEqual([])
   await ui.press({ key: 'clear-search' })
   await ui.input({ key: 'search-2', text: '#2' })
-  expect((await ui.find({ type: 'Text', text: /^All fast$/ }))?.text).toBe('All fast')
+  expect((await ui.find({ type: 'Markdown', text: /^All fast$/ }))?.text).toBe('All fast')
   await ui.press({ key: 'back' })
   expect((await titles()).length).toBe(2)
   await ui.press({ key: 'page' })
@@ -396,7 +396,7 @@ test('shows threads, opens one and tells its author about a reply', async ($, on
   )
   const webAddress = runs.at(-1)?.[1]
   await ui.press({ key: 'open-1' })
-  expect((await ui.find({ type: 'Text', text: /^Boards too/ }))?.text).toBe(
+  expect((await ui.find({ type: 'Markdown', text: /^Boards too/ }))?.text).toBe(
     'Boards too, same cause',
   )
 
@@ -490,7 +490,7 @@ test('shows threads, opens one and tells its author about a reply', async ($, on
       thread: 1,
       at: `2026-12-22T14:03:3${count}Z`,
       from: 'Augustus',
-      text: `Update ${count}`,
+      text: count === 6 ? `Update 6 ${'word '.repeat(400)}the end` : `Update ${count}`,
     })),
   ]
   await $.command.run({ command: 'bulletin', args: '' })
@@ -500,6 +500,8 @@ test('shows threads, opens one and tells its author about a reply', async ($, on
   )
   expect(elsewhere.context?.[0]).toContain('Update 7')
   expect(elsewhere.context?.[0]).not.toContain('Update 2')
+  expect(elsewhere.context?.[0]).toMatch(/word\.\.\. \[there is more, see it with: read 1 \d+\]/)
+  expect(elsewhere.context?.[0]).not.toContain('the end')
 
   events = [
     ...events,
@@ -602,12 +604,12 @@ test('shows threads, opens one and tells its author about a reply', async ($, on
   await ui.input({ key: 'write-text', text: 'Is it slow for everyone?' })
   for (
     let tries = 0;
-    tries < 400 && !(await ui.find({ type: 'Text', text: /^Is it slow/ }));
+    tries < 400 && !(await ui.find({ type: 'Markdown', text: /^Is it slow/ }));
     tries++
   )
     await $.session.id()
   expect(prompts.length).toBe(1)
-  expect((await ui.find({ type: 'Text', text: /^Is it slow/ }))?.text).toBe(
+  expect((await ui.find({ type: 'Markdown', text: /^Is it slow/ }))?.text).toBe(
     'Is it slow for everyone?',
   )
   const asked = await $.tool.call({ tool: 'Read', file_path: '/x', agentId: 'one' })
