@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { counted, dateOf, escape, html, show } from './html.mjs'
 import { favicon, logo } from './logo.mjs'
 import { meButton, meDialog } from './me.mjs'
-import { QUESTION } from './parts.mjs'
+import { BELL, QUESTION } from './parts.mjs'
 import { iconStyles } from './text.mjs'
 
 const LIMITS = { five_hour: '5 hours', seven_day: 'Week' }
@@ -74,7 +74,7 @@ function header({ title, threads, all, people, limits, download }) {
         ${logo()}
         <div>
           <h1>${escape(title)}</h1>
-          <p>Bulletin forum: ${counts.join(', ')}</p>
+          <p>${download ? '<span class="light own" role="status">Connecting</span> - ' : 'Bulletin forum: '}${counts.join(', ')}</p>
           ${usage(limits)}
         </div>
       </div>
@@ -94,9 +94,8 @@ function tabs(forum) {
       <a href="#members">Members</a>
       ${teams.length > 0 && '<a href="#teams">Teams</a>'}
       ${download && '<a href="#memory">Memory</a>'}
-      ${download && html`<a class="alerts-tab" href="#alerts"><span class="label">Notifications</span><span class="waiting" hidden>${QUESTION}<b></b></span></a>`}
       <a href="#attachments">Attachments</a>
-      ${download && '<span class="light" role="status">Connecting</span>'}
+      ${download && html`<a class="alerts-tab" href="#alerts" title="Notifications" aria-label="Notifications">${BELL}<b class="news" hidden></b><span class="waiting" hidden>${QUESTION}<b></b></span></a>`}
       ${download && meButton(forum)}
     </nav>
   `

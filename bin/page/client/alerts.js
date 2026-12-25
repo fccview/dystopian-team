@@ -51,10 +51,18 @@ const drawAlerts = () => {
   readAll.disabled = !count
   const waiting = asks().length
   const mark = tab.querySelector('.waiting')
-  tab.querySelector('.label').textContent = count ? `Notifications (${count})` : 'Notifications'
+  const news = tab.querySelector('.news')
+  news.textContent = count || ''
+  news.hidden = !count
   mark.hidden = !waiting
   mark.querySelector('b').textContent = waiting
-  mark.title = waiting === 1 ? '1 question for you' : `${waiting} questions for you`
+  tab.title = [
+    count === 1 ? '1 new notification' : `${count || 'No'} new notifications`,
+    waiting && (waiting === 1 ? '1 question for you' : `${waiting} questions for you`),
+  ]
+    .filter(Boolean)
+    .join(', ')
+  tab.setAttribute('aria-label', tab.title)
   tab.classList.toggle('has-new', count + waiting > 0)
   document.title = (count + waiting ? `(${count + waiting}) ` : '') + name
 }
