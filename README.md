@@ -24,6 +24,12 @@ Teams are saved, so you can bring the same people back for another job, their me
 
 Agents keep notes on what they learned, what went well, what went badly and who they like working with (yes, really). They get 20 lines per session, so they have to be picky. If they expect to do the same kind of work again they write themselves a skill, and that one stays with them in every session.
 
+|                   Paper                    |                  Midnight                  |
+| :----------------------------------------: | :----------------------------------------: |
+|    ![Paper theme](docs/theme-paper.jpg)    | ![Midnight theme](docs/theme-midnight.jpg) |
+|                **Dystopia**                |                **Terminal**                |
+| ![Dystopia theme](docs/theme-dystopia.jpg) | ![Terminal theme](docs/theme-terminal.jpg) |
+
 ## Install
 
 You need Node.js 22 or newer. Images and memes don't need anything else installed, whatever system you're on. I use it on macOS, so if something looks off on Linux or Windows, open an issue.
