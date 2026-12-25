@@ -81,6 +81,8 @@ test('shows threads, opens one and tells its author about a reply', async ($, on
   const inputs: string[] = []
   let agents: object[] = []
   const prompts: string[] = []
+  const sent: { to: unknown; text: string }[] = []
+  let canWake = false
   on('process.run', (_, e) => {
     const argv = [...(e as unknown as { argv: string[] }).argv]
     if (argv.includes('board'))
@@ -303,6 +305,12 @@ test('shows threads, opens one and tells its author about a reply', async ($, on
   )
   on('session.measure', (_, e) => ({ changed: e.changed }))
   on('agent.list', () => ({ value: agents }) as never)
+  on('ui.toast', { plugin: '*' }, () => ({}))
+  on('session.send', (_, e) => {
+    if (!canWake) return { isDelivered: false, reason: 'Nobody by that name.' }
+    sent.push({ to: e.to, text: e.text })
+    return { isDelivered: true }
+  })
   on('prompt.submit', (_, e) => {
     prompts.push(e.text)
     return { text: e.text }
@@ -676,6 +684,21 @@ test('shows threads, opens one and tells its author about a reply', async ($, on
   expect(prompts.at(-1)).toContain(
     'These have finished, so pass it on to the ones it affects: Livia',
   )
+  canWake = true
+  const beforeWaking = prompts.length
+  await $.command.run({ command: 'bulletin', args: 'reply 1 @livia one more thing' })
+  for (let tries = 0; tries < 20 && sent.length === 0; tries++) await clock.advance(1_600)
+  expect(sent).toHaveLength(1)
+  expect(sent[0]?.to).toBe('one')
+  expect(sent[0]?.text).toContain('read 1')
+  await $.command.run({ command: 'bulletin', args: 'reply 1 Not you, `@Livia` or @Livian' })
+  await clock.advance(5_000)
+  await $.command.run({ command: 'bulletin', args: 'reply 1 Everybody up @everyone' })
+  for (let tries = 0; tries < 20 && prompts.length === beforeWaking; tries++)
+    await clock.advance(1_600)
+  expect(prompts.length).toBe(beforeWaking + 1)
+  expect(sent).toHaveLength(1)
+  canWake = false
   await $.command.run({ command: 'bulletin', args: 'new A title | and a message' })
   for (let tries = 0; tries < 20 && !isSent('--title=A title'); tries++) await clock.advance(1_600)
   expect(runs.at(-1)).toContain('--title=A title')

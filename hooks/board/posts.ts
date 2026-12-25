@@ -2,7 +2,7 @@ import type { EngineInterface } from 'claude-code'
 
 import type { Thread, Writing } from '../../types'
 import { live } from '../live'
-import { PLACE_FOR_USER, isForAll, isNamed, same } from '../lib/names'
+import { PLACE_FOR_USER, isForAll, isNamed, same, withoutCode } from '../lib/names'
 import { messagesOf } from '../lib/threads'
 import {
   readCategories,
@@ -16,7 +16,7 @@ import {
 import { refresh } from './board'
 import { closeComposer } from './compose'
 import { coordinators } from './people'
-import { asPerson, newTypedKey, outcomeOf, reasonIn, runBulletin } from './scripts'
+import { asPerson, newTypedKey, outcomeOf, reasonIn, runBulletin, scriptPath } from './scripts'
 import type { Failure, Outcome } from './scripts'
 
 const LONGEST_CONSENT = 4000
@@ -48,6 +48,27 @@ function reasonToWake(text: string, gone: string[]): string {
   return 'You were pinged by name. Answer in the thread.'
 }
 
+async function wake($: EngineInterface, agentId: string, thread: Thread): Promise<boolean> {
+  const read = `node ${scriptPath($)} read ${thread.id}`
+  const text = `The user tagged you in bulletin thread ${thread.id}, "${thread.title}". Run this first: ${read}. A note then shows what THE USER wrote. Do what it asks, answer in that thread, then finish.`
+  try {
+    return (await $.session.send({ to: { agentId }, text })).isDelivered
+  } catch {
+    return false
+  }
+}
+
+async function wakeAll($: EngineInterface, names: string[], thread: Thread): Promise<string[]> {
+  const loops = Object.entries(await readUsers($)).filter(([loop]) => loop !== 'main')
+  const woken: string[] = []
+  for (const name of names) {
+    const [agentId] = loops.findLast(([, other]) => same(other, name)) ?? []
+    if (agentId && (await wake($, agentId, thread))) woken.push(name)
+  }
+  if (woken.length > 0) $.ui.toast(`Woke up ${woken.join(', ')}.`)
+  return woken
+}
+
 export async function wakeIfNeeded(
   $: EngineInterface,
   thread: Thread,
@@ -61,15 +82,21 @@ export async function wakeIfNeeded(
       .map(agent => agent.id as string),
   )
   const agents = Object.entries(users).filter(([loop]) => loop !== 'main')
-  const isTold = (name: string) => isForAll(text) && !live.left.has(name.toLowerCase())
-  const pinged = [...new Set(agents.map(([, name]) => name))].filter(
-    name => isTold(name) || isNamed(text, name),
-  )
+  const names = [...new Map(agents.map(([, name]) => [name.toLowerCase(), name] as const)).values()]
   const isRunning = (name: string) =>
     agents.some(([loop, other]) => same(other, name) && running.has(loop))
-  const gone = pinged.filter(name => !isRunning(name))
+  const hasLeft = (name: string) => live.left.has(name.toLowerCase())
+  const isAll = isForAll(text)
+  const spoken = withoutCode(text)
+  const finished = names.filter(name => !isRunning(name))
+  const tagged = finished.filter(name => isNamed(spoken, name))
   const mine = await coordinators($)
-  if (!isForAll(text) && !mine.some(name => isNamed(text, name)) && gone.length === 0) return
+  const asleep = tagged.filter(name => !hasLeft(name) && !mine.some(one => same(one, name)))
+  const woken = await wakeAll($, asleep, thread)
+  const gone = (isAll ? finished.filter(name => !hasLeft(name)) : tagged).filter(
+    name => !woken.includes(name),
+  )
+  if (!isAll && !mine.some(name => isNamed(spoken, name)) && gone.length === 0) return
   const what = `The user ${did} bulletin thread ${thread.id}, "${thread.title}": ${text}`
   await submitTyped($, `${what}\n${reasonToWake(text, gone)}`, text)
 }
