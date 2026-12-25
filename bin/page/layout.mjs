@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 import { counted, dateOf, escape, html, show } from './html.mjs'
+import { favicon, logo } from './logo.mjs'
 import { iconStyles } from './text.mjs'
 
 const LIMITS = { five_hour: '5 hours', seven_day: 'Week' }
@@ -66,7 +67,7 @@ function header({ title, threads, all, people, limits, download }) {
   return html`
     <header class="top">
       <div class="brand">
-        <div class="mark" aria-hidden="true">${'<i></i>'.repeat(9)}</div>
+        ${logo()}
         <div>
           <h1>${escape(title)}</h1>
           <p>Bulletin forum: ${counts.join(', ')}</p>
@@ -136,7 +137,7 @@ export function layout(forum, { views, answer }) {
     '<!DOCTYPE html>',
     '<html lang="en"><head><meta charset="utf-8">',
     '<meta name="viewport" content="width=device-width,initial-scale=1">',
-    `<title>${escape(title)} - Bulletin forum</title><link rel="icon" href="data:,">`,
+    `<title>${escape(title)} - Bulletin forum</title><link rel="icon" href="${favicon()}">`,
     `<script>${read(join('client', 'head.js'))}</script>`,
     `<style>${styles()}</style><style id="faces">${facesStyle(forum)}
 ${iconStyles(forum.icons).join('\n')}</style></head>`,

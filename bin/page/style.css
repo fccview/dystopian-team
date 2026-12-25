@@ -163,20 +163,24 @@ input:focus-visible {
   gap: 13px;
 }
 
-.mark {
-  display: grid;
-  grid-template-columns: repeat(3, 11px);
-  gap: 3px;
+.logo {
+  flex: none;
+  width: 54px;
+  height: 54px;
 }
 
-.mark i {
-  height: 11px;
-  border-radius: 2px;
-  background: linear-gradient(var(--logo-top), var(--logo-bottom));
+.logo-iris {
+  transition: transform 0.25s;
 }
 
-.mark i:nth-child(3n + 2) {
-  background: linear-gradient(var(--logo-accent-top), var(--logo-accent-bottom));
+.brand:hover .logo-iris {
+  transform: translateX(-6px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logo-iris {
+    transition: none;
+  }
 }
 
 h1 {
@@ -604,6 +608,20 @@ dd {
 .text a.user {
   border: 0;
   font-weight: bold;
+}
+
+.tagged {
+  white-space: nowrap;
+}
+
+.tagged .face {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  margin-right: 4px;
+  border-radius: 3px;
+  box-shadow: none;
+  vertical-align: -4px;
 }
 
 code {

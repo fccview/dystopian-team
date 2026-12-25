@@ -6,7 +6,7 @@ import { textParts } from '../bin/page/text.mjs'
 const { format } = textParts({
   everyone: [],
   byId: new Map(),
-  user: (_: string, found: string) => found,
+  tagged: (_: string, found: string) => found,
 })
 
 test('draws headings, emphasis and named links', () => {
@@ -70,7 +70,7 @@ test('puts the icon on a link, and leaves unknown sites alone', () => {
     hosts: { 'gitlab.com': 'gitlab' },
     pictures: { gitlab: { source: 'data:,' }, jira: { source: 'data:,' } },
   }
-  const parts = textParts({ everyone: [], byId: new Map(), user: () => '', icons })
+  const parts = textParts({ everyone: [], byId: new Map(), tagged: () => '', icons })
   expect(parts.format('https://gitlab.com/a')).toContain('class="site site-gitlab"')
   expect(parts.format('https://gitlab.com/a/tool')).toContain('>a/tool</a>')
   expect(parts.format('https://x.example.net/browse/ABC-12')).toContain('site-jira')

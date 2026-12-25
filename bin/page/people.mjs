@@ -20,6 +20,11 @@ export function peopleParts({ memberOf, leftOf, awake, download }) {
 
   const face = name => html`<span class="face face-${memberOf(name).index}"></span>`
 
+  const tagged = (name, label) =>
+    memberOf(name)
+      ? html`<a class="user tagged" href="#member-${slug(name)}">${face(name)}${escape(label)}</a>`
+      : escape(label)
+
   const status = name => {
     const gone = leftOf(name)
     if (gone) return html`<span class="status gone">${capital(gone.status)}</span>`
@@ -50,5 +55,5 @@ export function peopleParts({ memberOf, leftOf, awake, download }) {
     <td class="mind-who"><div class="row">${face(name)}<b>${user(name)}</b></div></td>
   `
 
-  return { user, face, status, pips, facts, nameCell }
+  return { user, tagged, face, status, pips, facts, nameCell }
 }

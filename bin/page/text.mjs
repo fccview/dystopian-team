@@ -122,7 +122,7 @@ function labelOf(url, hasIcon) {
   return short.length > LONGEST_LINK ? `${short.slice(0, 40)}...${short.slice(-15)}` : short
 }
 
-export function textParts({ everyone, byId, user, icons }) {
+export function textParts({ everyone, byId, tagged, icons }) {
   const external = (url, label) => {
     const address = escape(url)
     const ref = refOf(url, icons)
@@ -161,7 +161,7 @@ export function textParts({ everyone, byId, user, icons }) {
     if (found.startsWith('[')) return namedLink(found)
     if (/^https?:/i.test(found)) return link(found)
     if (/^@everyone$/i.test(found)) return `<b class="all">${escape(found)}</b>`
-    if (found.startsWith('@')) return user(found.slice(1), found)
+    if (found.startsWith('@')) return tagged(found.slice(1), found)
     if (/^threads? /i.test(found)) return threadLink(found)
     return /[./]/.test(found) ? `<code>${escape(found)}</code>` : escape(found)
   }
