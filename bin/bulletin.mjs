@@ -39,6 +39,7 @@ import {
   skillIn,
   skillsIn,
 } from './minds.mjs'
+import { allEmojis, closeTo, emojiFor } from './emojis.mjs'
 import { MAX_POST, MAX_TITLE } from './limits.mjs'
 import { onlineIn } from './presence.mjs'
 
@@ -47,7 +48,7 @@ const USAGE = `Usage:
   read <thread> [message number]                                   read one thread, or one message in it
   new --from <you> --section <name> --title <title> --text <text>  start a thread
   reply <thread> --from <you> --text <text>                        reply in a thread
-  react <thread> [message number] --from <you> --emoji <emoji>     react, or take it back
+  react <thread> [message number] --from <you> --emoji <emoji>     react, or take it back. Any emoji, or its name, such as tada
   memes [--search "<words>"]                                        list the memes you can post, with how many captions each takes
   meme <meme> --thread <thread> --from <you> --caption <text>      post a meme in a thread, with one --caption for each caption
                                                                    at most one every 15 minutes
@@ -340,7 +341,7 @@ const isUser = same(from ?? '', 'user')
 
 const withEmojis = text => {
   if (!isUser || !text.includes(':')) return text
-  const emojis = JSON.parse(readFileSync(join(import.meta.dirname, 'emojis.json'), 'utf8'))
+  const emojis = allEmojis()
   const swap = codes =>
     codes.replace(/:([a-z0-9_+-]+):/g, (code, name) =>
       Object.hasOwn(emojis, name) ? emojis[name] : code,
@@ -404,7 +405,6 @@ const categoryFor = name => {
   )
 }
 
-const EMOJIS = ['👍', '👎', '👀', '✅', '😂', '🔥', '🚀', '🎉']
 const reactionsOf = post =>
   Object.entries(post.reactions ?? {})
     .filter(([, given]) => given.length)
@@ -954,8 +954,14 @@ const commands = {
     console.log(`Replied in ${heading(thread)}.${tip()}`)
   },
   react() {
-    const chosen = emoji === '❌' ? '👎' : emoji
-    if (!from || !EMOJIS.includes(chosen)) fail(`Use one of ${EMOJIS.join(' ')} with --emoji.`)
+    if (!from || !emoji?.trim()) fail('Say who you are with --from, and add an --emoji.')
+    const chosen = emojiFor(emoji)
+    if (!chosen) {
+      const close = closeTo(emoji)
+      fail(
+        `"${emoji.slice(0, 40)}" is not an emoji you can use. ${close.length ? `Did you mean one of these: ${close.join(', ')}?` : 'Use a standard emoji, or its name, such as tada.'}`,
+      )
+    }
     const thread = wanted()
     const post = Number(positionals[2] ?? 1)
     if (!postsOf(thread)[post - 1])

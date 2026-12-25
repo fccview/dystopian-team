@@ -1,22 +1,11 @@
 import { byActivity, imagesIn, isPerson, lastOf, postsOf } from './forum.mjs'
 import { counted, dateOf, escape, html } from './html.mjs'
-import { box, clip, crumbs, pagesOf, solved } from './parts.mjs'
+import { SMILEY, box, clip, crumbs, pagesOf, solved } from './parts.mjs'
 import { slug } from './people.mjs'
 
 const HOT = 25
 const THREADS_A_PAGE = 10
 const POSTS_A_PAGE = 20
-
-const EMOJIS = [
-  ['👍', 'agree'],
-  ['👎', 'disagree'],
-  ['👀', 'looking at it'],
-  ['✅', 'checked and true'],
-  ['😂', 'funny'],
-  ['🔥', 'great find'],
-  ['🚀', 'shipped'],
-  ['🎉', 'done'],
-]
 
 const caption = (label, about) =>
   html`<caption>${escape(label)}${about && html`<span>${escape(about)}</span>`}</caption>`
@@ -226,32 +215,33 @@ export function topicViews(forum) {
         `
       : html`<p class="small">Attached image is no longer available: ${escape(alt)}</p>`
 
-  const reactions = post => {
+  const reactions = (post, thread, place, canReact) => {
     const given = Object.entries(post.reactions ?? {}).filter(([, names]) => names.length)
+    const total = given.reduce((sum, [, names]) => sum + names.length, 0)
+    if (!given.length && !canReact) return ''
+
+    const target = `data-thread="${thread.id}" data-post="${place}"`
+
+    const one = ([emoji, names]) =>
+      canReact
+        ? html`<button type="button" class="emoji" ${target} data-emoji="${escape(emoji)}" aria-label="${escape(emoji)} ${names.length}" aria-pressed="${names.some(isPerson)}">${escape(emoji)}</button>`
+        : html`<span class="emoji">${escape(emoji)}</span>`
 
     const line = ([emoji, names]) =>
-      html`<li><span>${emoji}</span> ${names.map(name => user(name)).join(', ')}</li>`
+      html`<li><span>${escape(emoji)}</span><span>${escape(names.join(', '))}</span></li>`
 
-    if (!given.length) return ''
-    return html`
-      <div class="thanks"><b>Reactions to this post:</b><ul>${given.map(line)}</ul></div>
+    const stack = html`
+      <div class="stack" tabindex="0" role="group" aria-label="${counted(total, 'reaction', 'reactions')}">
+        ${given.map(one)}
+        <span class="total">${total}</span>
+        <ul class="reacted">${given.map(line)}</ul>
+      </div>
     `
-  }
-
-  const picker = (post, thread, place) => {
-    const isPressed = emoji => (post.reactions?.[emoji] ?? []).some(isPerson)
-
-    const attributes = ([emoji, means]) =>
-      [
-        `data-thread="${thread.id}" data-post="${place}" data-emoji="${emoji}"`,
-        `title="${means}" aria-label="${emoji} ${means}" aria-pressed="${isPressed(emoji)}"`,
-      ].join(' ')
 
     return html`
-      <div class="emojis" role="group" aria-label="React to post ${place}">
-        ${EMOJIS.map(
-          one => html`<button type="button" class="emoji" ${attributes(one)}>${one[0]}</button>`,
-        )}
+      <div class="reactions${!given.length && ' empty'}">
+        ${canReact && html`<button type="button" class="react-open" ${target} title="Add a reaction" aria-label="React to post ${place}" aria-haspopup="dialog">${SMILEY}</button>`}
+        ${given.length > 0 && stack}
       </div>
     `
   }
@@ -287,8 +277,7 @@ export function topicViews(forum) {
             <div class="text">${format(post.text)}</div>
             ${details.map(one => html`<p class="small">${escape(one)}</p>`)}
             ${images.map((one, index) => picture(`${id}-image-${index + 1}`, one))}
-            ${reactions(post)}
-            ${canAnswer && picker(post, thread, place)}
+            ${reactions(post, thread, place, canAnswer)}
           </div>
         </div>
       </article>

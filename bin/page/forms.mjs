@@ -14,6 +14,7 @@ const writer = (label, button, hint) => html`
   <div class="memes own" hidden></div>
   <div class="send">
     <button type="button" class="button">${button}</button>
+    <button type="button" class="button emoji-open" aria-haspopup="dialog">Add an emoji</button>
     <button type="button" class="button meme-open">Add a meme</button>
     <span class="small state own" role="status"></span>
   </div>

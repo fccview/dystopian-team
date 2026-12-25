@@ -43,7 +43,7 @@ function Reactions(
   post: Message,
   number: number,
 ) {
-  const { Box, Text, Button } = $.ui.resolve(e)
+  const { Box, Text, Button, Input } = $.ui.resolve(e)
   const place = `${thread.id}-${number}`
   const isPicking = view.picking === place
   const given = Object.entries(post.reactions ?? {}).filter(([, names]) => names.length > 0)
@@ -87,6 +87,15 @@ function Reactions(
             <Text>{emoji}</Text>
           </Button>
         ))}
+      {isPicking && (
+        <Input
+          key={`pick-name-${place}`}
+          placeholder="Any other emoji, or its name, then Enter"
+          submitLabel="react"
+          rows={1}
+          onSubmit={(value: string) => value.trim() && send(value.trim())}
+        />
+      )}
     </Box>
   )
 }

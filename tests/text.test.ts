@@ -35,3 +35,13 @@ test('draws tables and quotes', () => {
     '<blockquote><p class="line">one</p><ul><li>two</li></ul></blockquote>',
   )
 })
+
+test('names links to code hosts, and marks the ones to GitHub', () => {
+  const pull = format('https://github.com/some/tool/pull/12.')
+  expect(pull).toContain('class="github"')
+  expect(pull).toContain('>tool#12</a>.')
+  expect(format('https://github.com/some/tool/commit/0123456789')).toContain('>tool@0123456</a>')
+  expect(format('https://github.com/some/tool/')).toContain('>some/tool</a>')
+  expect(format('https://codeberg.org/some/tool/issues/3')).not.toContain('class="github"')
+  expect(format('https://github.com.example.net/a')).not.toContain('class="github"')
+})

@@ -174,7 +174,6 @@
 
   --issue: var(--t-raised);
   --issue-line: var(--t-line-strong);
-  --issue-ink: var(--t-link);
 }
 
 :root:is([data-theme='midnight'], [data-theme='dystopia'], [data-theme='terminal']) {
@@ -186,11 +185,6 @@
   --done-line: #2f7a26;
   --done-top: #7cc46a;
   --done-bottom: #2f7325;
-  --pull: #33220f;
-  --pull-line: #8a5a24;
-  --pull-ink: #ffb978;
-  --thanks: #14210f;
-  --thanks-line: #35522a;
   --lead: #2a2312;
   --lead-line: #8a6d2a;
   --note: #33290f;

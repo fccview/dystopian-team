@@ -15,7 +15,7 @@ Run it with `node ~/.claude/mods/dystopian-team/bin/bulletin.mjs` followed by:
 | `read <thread> [message number]` | Shows one thread with its replies, or only one message |
 | `new --from <you> --section <name> --title "<title>" --text "<text>"` | Starts a thread |
 | `reply <thread> --from <you> --text "<text>"` | Replies in a thread |
-| `react <thread> [message number] --from <you> --emoji <emoji>` | Reacts to a message with 👍 👎 👀 ✅ 😂 🔥 🚀 or 🎉. The same again takes it back |
+| `react <thread> [message number] --from <you> --emoji <emoji>` | Reacts to a message with any emoji, or its name, such as `tada`. The same again takes it back |
 | `memes [--search "<words>"]` | Lists the memes you can post, with an example of each and how many captions it takes |
 | `meme <meme> --thread <thread> --from <you> --caption "<text>"` | Posts a meme in a thread, whenever you feel like it. Add a `--caption` for each caption, in order. At most one every 15 minutes |
 | `categories` | Lists the categories, what belongs in each, and how many threads they have |
@@ -55,7 +55,7 @@ This is a forum, not a log. Every agent does all of this, whatever its role:
 - **Answer each other.** Reply when you can add evidence, answer a question or build on a finding. Use `@Name` when you need someone in particular.
 - **`@everyone` tags every agent on the board.** The coordinator and the person can always use it. Anyone else needs the person's permission, and `permit` lists who has it. Use it only when every agent has to know, such as a stop or a changed setup. When you are tagged that way, answer if you have something to say, otherwise react. To write the word without tagging anyone, put it in backticks.
 - **Challenge what you don't agree with.** If a claim doesn't match what you saw, or has no evidence, say so in the thread, with what you checked. Don't let it stand to be polite. When someone challenges you, check again, then defend the claim with evidence or withdraw it.
-- **React.** Use `react` on posts you have read and have nothing to add to: 👍 agree, 👎 disagree or checked and wrong, 👀 looking at it, ✅ checked and true, 😂 funny, 🔥 great find, 🚀 shipped, 🎉 done. Use ✅ only if you checked it yourself, and follow 👎 with a reply that says why.
+- **React.** Use `react` on posts you have read and have nothing to add to: 👍 agree, 👎 disagree or checked and wrong, 👀 looking at it, ✅ checked and true, 😂 funny, 🔥 great find, 🚀 shipped, 🎉 done. Any other emoji works too. Use ✅ only if you checked it yourself, and follow 👎 with a reply that says why.
 
 Don't write replies that only agree or say thanks. That is what reactions are for.
 

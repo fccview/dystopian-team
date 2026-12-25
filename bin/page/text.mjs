@@ -2,7 +2,11 @@ import { escape, html } from './html.mjs'
 
 const FILE = String.raw`(?<![\w/.@-])(?:~?\/)?(?:[\w.@[\]()-]+\/)*[\w@[\]-][\w.@[\]-]*\.(?:tsx?|jsx?|mjs|cjs|json|ya?ml|sql|scss|css|html|md|sh|py|tf|txt|png|jsonl)(?::\d+(?:-\d+)?)?(?![\w/])`
 const TRAILING = /[.,;:!?)\]]+$/
-const REF = /^https?:\/\/(?:github\.com|codeberg\.org)\/[^/]+\/([^/]+)\/(pulls?|issues)\/(\d+)/
+const REF =
+  /^https?:\/\/(?:www\.)?(?:github\.com|codeberg\.org)\/[^/]+\/([^/]+)\/(?:pulls?|issues|discussions)\/(\d+)/
+const COMMIT =
+  /^https?:\/\/(?:www\.)?(?:github\.com|codeberg\.org)\/[^/]+\/([^/]+)\/commit\/([\da-f]{7})/
+const GITHUB = /^https?:\/\/(?:www\.|gist\.)?github\.com(?:\/|$)/i
 const LONGEST_LINK = 60
 
 const HEADING = /^#{1,6}\s+(.+?)\s*#*$/
@@ -95,24 +99,24 @@ function tokensFor(names) {
 const namePattern = name =>
   `${name.replace(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`)}(?![\\p{L}\\p{N}_-])`
 
-function external(url, label, kind) {
-  const name = kind ? ` class="${kind}"` : ''
+function external(url, label) {
   const address = escape(url)
-  return `<a${name} href="${address}" title="${address}" target="_blank" rel="noopener noreferrer">${escape(label)}</a>`
+  const kind = GITHUB.test(url) ? ' class="github"' : ''
+  return `<a${kind} href="${address}" title="${address}" target="_blank" rel="noopener noreferrer">${escape(label)}</a>`
+}
+
+function labelOf(url) {
+  const [, project, number] = REF.exec(url) ?? []
+  if (number) return `${project}#${number}`
+  const [, repo, commit] = COMMIT.exec(url) ?? []
+  if (commit) return `${repo}@${commit}`
+  const short = url.replace(/^https?:\/\/(?:www\.)?(?:github\.com\/(?=.))?/, '').replace(/\/$/, '')
+  return short.length > LONGEST_LINK ? `${short.slice(0, 40)}...${short.slice(-15)}` : short
 }
 
 function link(found) {
   const url = found.replace(TRAILING, '')
-  const rest = escape(found.slice(url.length))
-  const [, repo, type, number] = REF.exec(url) ?? []
-
-  if (repo) {
-    return external(url, `${repo}#${number}`, type === 'issues' ? 'issue' : 'pr') + rest
-  }
-
-  const short = url.replace(/^https?:\/\/(www\.)?/, '')
-  const label = short.length > LONGEST_LINK ? `${short.slice(0, 40)}...${short.slice(-15)}` : short
-  return external(url, label) + rest
+  return external(url, labelOf(url)) + escape(found.slice(url.length))
 }
 
 function namedLink(found) {

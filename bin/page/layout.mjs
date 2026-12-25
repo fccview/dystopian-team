@@ -22,6 +22,7 @@ const ALWAYS = ['theme', 'search', 'paging']
 const LIVE = [
   'connection',
   'memes',
+  'emojis',
   'compose',
   'post',
   'staff',

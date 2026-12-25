@@ -418,6 +418,9 @@ test('shows threads, opens one and tells its author about a reply', async ($, on
   await ui.press({ key: 'given-1-2-👍' })
   for (let tries = 0; tries < 200 && (await reactions()).length > 0; tries++) await $.session.id()
   expect(await reactions()).toEqual([])
+  await ui.press({ key: 'react-1-2' })
+  await ui.input({ key: 'pick-name-1-2', text: 'tada' })
+  expect(runs.at(-1)).toContain('--emoji=tada')
   runs.length = 0
 
   await ui.press({ key: 'reply' })

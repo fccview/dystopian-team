@@ -143,6 +143,14 @@ const compose = (root, draftOf, submit) => {
     } else if (event.key === 'Escape') names.replaceChildren()
   })
   button.addEventListener('click', send)
+  const opener = root.querySelector('.emoji-open')
+  opener.addEventListener('click', () =>
+    openEmojis(opener, emoji => {
+      area.setRangeText(emoji, area.selectionStart, area.selectionEnd, 'end')
+      keep()
+      area.focus()
+    }),
+  )
   return {
     area,
     keep,

@@ -37,6 +37,11 @@ export const BRAIN = icon(
 
 export const BOLT = icon('bolt', 'M9.2 1.6 3.4 9.1h4.2l-.8 5.3 5.8-7.5H8.4z')
 
+export const SMILEY = icon(
+  'smiley',
+  'M9.6 2.7a5.8 5.8 0 1 0 3.9 4.6M5.2 9.6a2.9 2.9 0 0 0 4.9 0M5.7 6.4v.5M9.5 6.4v.5M13 1.4v4M11 3.4h4',
+)
+
 export const sendRow = label => html`
   <div class="send">
     <button type="button" class="button">${label}</button>

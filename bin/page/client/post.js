@@ -109,20 +109,15 @@ const place = () => {
 
 const reacting = new Set()
 
-const react = async button => {
-  const { thread, post: number, emoji } = button.dataset
+const react = async ({ thread, post: number, emoji }) => {
   const id = [thread, number, emoji].join(' ')
-
   if (reacting.has(id)) return
   reacting.add(id)
-  const was = button.getAttribute('aria-pressed')
-  button.setAttribute('aria-pressed', String(was !== 'true'))
 
   try {
     await post({ reaction: { thread: Number(thread), post: Number(number), emoji } })
     await refresh().catch(() => {})
   } catch (error) {
-    button.setAttribute('aria-pressed', was)
     popup(error.message, null, true)
   } finally {
     reacting.delete(id)
@@ -147,8 +142,13 @@ const permit = async button => {
 document.addEventListener('click', event => {
   const allowing = event.target.closest('.permit')
   if (allowing) return void permit(allowing)
-  const emoji = event.target.closest('.emoji')
-  if (emoji) return void react(emoji)
+  const given = event.target.closest('button.emoji')
+  if (given) return void react({ ...given.dataset })
+  const opener = event.target.closest('.react-open')
+  if (opener) {
+    const target = { ...opener.dataset }
+    return openEmojis(opener, emoji => react({ ...target, emoji }))
+  }
   const to = event.target.closest('.to')
   if (!to) return
 

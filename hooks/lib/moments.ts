@@ -25,7 +25,7 @@ export function momentsOf(events: Event[]): Moment[] {
       found.push(...involved.map(name => ({ name, at, text: `thread ${thread} was solved` })))
     }
     const author = inside[post - 1]
-    const isVerdict = type === 'react' && (emoji === '✅' || emoji === '👎')
+    const isVerdict = type === 'react' && ['✅', '👎', '❌'].includes(emoji ?? '')
     if (isVerdict && author && author !== PERSON && !same(author, from)) {
       const who = from === PERSON ? 'the user' : from
       const verdict = emoji === '✅' ? 'confirmed' : 'disagreed with'
