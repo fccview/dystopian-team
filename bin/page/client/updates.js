@@ -60,6 +60,7 @@ const update = async () => {
   drawStaff()
   drawMinds()
   drawPanes()
+  drawWeb()
   paginate()
   collect()
   if (document.body.classList.contains('searching')) search()

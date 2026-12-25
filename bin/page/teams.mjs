@@ -3,6 +3,7 @@ import { capital, counted, dateOf, escape, html } from './html.mjs'
 import { skillButtons, skillId } from './memory.mjs'
 import { BOLT, BRAIN, box, crumbs, paneBoxes, paneRow } from './parts.mjs'
 import { slug } from './people.mjs'
+import { relationsPane } from './relations.mjs'
 import { postCount } from './threads.mjs'
 
 export const bossIn = (team, one) =>
@@ -267,15 +268,17 @@ export function teamsView(forum) {
         )
 
   const list = html`${teams.map(teamBox)}`
-  const panes = download && [
+  const panes = [
     ['Team list', 0, list],
-    ['Skills', skillNames.length, skillsTable()],
+    ['Relationships', 0, relationsPane(forum, teams.flatMap(crewsIn))],
+    ...(download ? [['Skills', skillNames.length, skillsTable()]] : []),
   ]
 
   return html`
     <section class="view" id="teams">
       ${crumbs('Teams')}
-      ${panes ? html`${paneRow('Parts of the teams page', panes)}${paneBoxes(panes)}` : list}
+      ${paneRow('Parts of the teams page', panes)}
+      ${paneBoxes(panes)}
     </section>
   `
 }

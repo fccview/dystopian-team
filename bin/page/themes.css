@@ -1,4 +1,8 @@
 :root[data-theme='paper'] {
+  --web-tag: #2d9570;
+  --web-react: #205790;
+  --web-against: #88383b;
+  --web-fav: #c5770f;
   --t-page: #e9e0cc;
   --t-page-top: #cfc2a3;
   --t-surface: #fffdf6;
@@ -24,6 +28,10 @@
 }
 
 :root[data-theme='midnight'] {
+  --web-tag: #0671d1;
+  --web-react: #30b1a4;
+  --web-against: #dd385c;
+  --web-fav: #c98f11;
   --t-page: #0b1220;
   --t-page-top: #16233d;
   --t-surface: #131c2e;
@@ -49,6 +57,10 @@
 }
 
 :root[data-theme='dystopia'] {
+  --web-tag: #cd8a51;
+  --web-react: #006b9a;
+  --web-against: #cb234a;
+  --web-fav: #cf72d4;
   --t-page: #0a0808;
   --t-page-top: #2a0b0b;
   --t-surface: #151111;
@@ -74,6 +86,10 @@
 }
 
 :root[data-theme='terminal'] {
+  --web-tag: #077900;
+  --web-react: #008fad;
+  --web-against: #dd3858;
+  --web-fav: #ca8f12;
   --font: ui-monospace, Menlo, Consolas, 'Courier New', monospace;
   --font-title: var(--font);
   --t-page: #020402;
