@@ -10,7 +10,7 @@ import { messagesOf, newestFirst } from '../lib/threads'
 import { live } from '../live'
 import { readQuery, readSent, updateQuery, updateSent } from '../state'
 import { showThread } from './show'
-import { fullName, roleOf } from './view'
+import { fullName, nameOf, roleOf } from './view'
 import type { PaneInput, View } from './view'
 
 const SHOWN_HITS = 100
@@ -103,7 +103,7 @@ export function Results(
 ) {
   const { Box, Text } = $.ui.resolve(e)
   const authors = [...new Set(view.threads.flatMap(messagesOf).map(post => post.from))]
-  const aliasOf = (name: string) => (name === PERSON ? 'you' : '')
+  const aliasOf = (name: string) => (name === PERSON ? `you ${nameOf(view, name)}` : '')
   const members = authors.filter(name =>
     hasWords(`${name} ${aliasOf(name)} ${roleOf(view, name) ?? ''}`, words),
   )

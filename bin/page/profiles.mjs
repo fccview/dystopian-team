@@ -1,4 +1,4 @@
-import { byActivity, idOf, imagesIn, newest } from './forum.mjs'
+import { byActivity, idOf, imagesIn, isPerson, newest } from './forum.mjs'
 import { brief, dateOf, dayOf, escape, html } from './html.mjs'
 import { box, clip, crumbs, pagesOf, paneBoxes, paneRow } from './parts.mjs'
 import { slug } from './people.mjs'
@@ -36,6 +36,7 @@ function historyOf(name, { promotions = [], absences = [] }, team) {
 
 export function profileViews(forum) {
   const { threads, everyone, taggers, pictures, download, mateOf, leftOf, roleOf } = forum
+  const { shown, voiced } = forum
   const { user, face, status, pips, blocks, listing } = forum
   const { crewLink, leaving, returning, cards, mindPanes } = forum
 
@@ -121,7 +122,7 @@ export function profileViews(forum) {
       <tr>
         <td>
           <a class="title" href="${href}">${escape(thread.title)}</a>${clip(imagesIn([post]))}
-          <div class="small">${escape(brief(post.text))}</div>
+          <div class="small">${escape(brief(voiced(post.text)))}</div>
           ${thumbs(post, href)}
         </td>
         <td class="when">${dateOf(post.at)}</td>
@@ -133,7 +134,7 @@ export function profileViews(forum) {
     const id = `replies-${slug(name)}`
     return html`
       <table class="box">
-        <caption>Replies by ${escape(name)} (${replies.length})</caption>
+        <caption>Replies by ${escape(shown(name))} (${replies.length})</caption>
         <thead>
           <tr><th scope="col">Post</th><th scope="col" class="when">Date</th></tr>
         </thead>
@@ -149,7 +150,8 @@ export function profileViews(forum) {
     const started = threads.filter(thread => idOf(thread.from) === id).sort(byActivity)
     const replies = written.filter(({ place }) => place > 1).sort(newest)
     const hasPosts = written.length > 0
-    const startedList = () => listing(`by-${slug(name)}`, `Threads started by ${name}`, started)
+    const startedList = () =>
+      listing(`by-${slug(name)}`, `Threads started by ${shown(name)}`, started)
 
     const panes = [
       ['About', 0, html`${about}`],
@@ -167,13 +169,13 @@ export function profileViews(forum) {
     const change = leftOf(name) ? returning(name) : mateOf(name) && leaving(name, 'button')
     return html`
       <section class="view" id="member-${slug(name)}">
-        ${crumbs('<a href="#members">Members</a>', escape(name))}
+        ${crumbs('<a href="#members">Members</a>', escape(shown(name)))}
         <div class="box">
           <h3>Member profile</h3>
           <div class="profile">
             ${face(name)}
             <div>
-              <h2>${escape(name)}</h2>
+              <h2>${escape(shown(name))}</h2>
               <div class="role">${escape(roleOf(name))}</div>
               ${status(name)}
               ${hasPosts && pips(name)}
@@ -187,6 +189,7 @@ export function profileViews(forum) {
                 ${extra('Images posted:', imagesIn(written.map(({ post }) => post)))}
                 ${permitOf(one)}
               </dl>
+              ${download && isPerson(name) && html`<p class="more"><button type="button" class="button me-change">Change name or avatar</button></p>`}
               ${mateOf(name) && html`<p class="more">${change}</p>`}
             </div>
           </div>

@@ -55,7 +55,7 @@ const update = async () => {
   const now = new DOMParser().parseFromString(await response.text(), 'text/html')
   const before = new Set(alerts().map(row => row.dataset.alert))
 
-  for (const part of ['main', '.brand', '.foot', '#faces'])
+  for (const part of ['main', '.brand', '.foot', '#faces', '.me'])
     morph(document.querySelector(part), now.querySelector(part))
   drawStaff()
   drawMinds()

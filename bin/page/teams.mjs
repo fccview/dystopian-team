@@ -285,7 +285,7 @@ export function teamsView(forum) {
 
 export function membersView(forum) {
   const { teams, people, silent, isHere, leftOf, roleOf } = forum
-  const { user, face, status, homeOf, formerTable } = forum
+  const { user, face, status, homeOf, formerTable, shown } = forum
   const waiting = silent.filter(isHere)
   const former = teams.flatMap(team => team.former).filter(({ name }) => leftOf(name))
 
@@ -295,7 +295,7 @@ export function membersView(forum) {
   `
 
   const memberRow = ({ name, written, received }) => html`
-    <tr data-find="${escape(`${name} ${roleOf(name)}`)}">
+    <tr data-find="${escape(`${shown(name)} ${roleOf(name)}`)}">
       ${nameAndRole(name)}
       ${teams.length > 0 && html`<td class="when">${homeOf(name)}</td>`}
       <td class="number">${written.filter(({ place }) => place === 1).length}</td>

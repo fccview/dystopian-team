@@ -1,6 +1,6 @@
 import type { EngineInterface, RenderInput } from 'claude-code'
 
-import type { Category, Limit, Message, Portrait, Thread } from '../../types'
+import type { Category, Limit, Portrait, Thread } from '../../types'
 import { PERSON } from '../lib/names'
 import {
   readCategories,
@@ -11,6 +11,8 @@ import {
   readRoles,
   readThreads,
 } from '../state'
+
+const PERSON_TAG = /(?<![\p{L}\p{N}_@/.])@user(?![-_]?[\p{L}\p{N}])/giu
 
 export type PaneInput = RenderInput<'Pane'>
 
@@ -45,10 +47,18 @@ export async function readView($: EngineInterface): Promise<View> {
 
 export const roleOf = ({ roles }: View, name: string) => roles[name.toLowerCase()]
 
-export const nameOf = (post: Message) => (post.from === PERSON ? 'You' : post.from)
+const nicknameIn = ({ faces }: View) => faces[PERSON.toLowerCase()]?.nickname
+
+export const nameOf = (view: View, name: string) =>
+  name === PERSON ? (nicknameIn(view) ?? 'You') : name
+
+export function voiced(view: View, text: string): string {
+  const nickname = nicknameIn(view)
+  return nickname ? text.replace(PERSON_TAG, () => `@${nickname}`) : text
+}
 
 export function fullName(view: View, name: string): string {
-  if (name === PERSON) return 'You'
+  if (name === PERSON) return nameOf(view, name)
   const role = roleOf(view, name)
   return role ? `${name} (${role})` : name
 }

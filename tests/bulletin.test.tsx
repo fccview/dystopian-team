@@ -64,7 +64,11 @@ test('shows threads, opens one and tells its author about a reply', async ($, on
   })
   let letters: object[] = []
   on('fs.exists', (_, e) => ({ value: !e.path.includes('/web/') || letters.length > 0 }))
-  on('fs.stat', () => ({ value: { kind: 'file', size: text().length, mtimeMs: 1, isLink: false } }))
+  const profiles: string[] = []
+  on('fs.stat', (_, e) => {
+    const mtimeMs = e.path.endsWith('/person.json') ? profiles.length : 1
+    return { value: { kind: 'file', size: text().length, mtimeMs, isLink: false } }
+  })
   on('fs.read', (_, e) => ({
     value: e.path.endsWith('/emojis.json')
       ? '{"heart":"❤️","heart_eyes":"😍"}'
@@ -95,6 +99,18 @@ test('shows threads, opens one and tells its author about a reply', async ($, on
           isStderrTruncated: false,
         },
       }
+    if (argv.includes('profile')) {
+      profiles.push(String(argv.at(-1)))
+      return {
+        value: {
+          exitCode: 0,
+          stdout: 'Saved your profile.',
+          stderr: '',
+          isStdoutTruncated: false,
+          isStderrTruncated: false,
+        },
+      }
+    }
     if (argv.includes('faces'))
       return {
         value: {
@@ -105,6 +121,9 @@ test('shows threads, opens one and tells its author about a reply', async ($, on
               rows: [[{ text: 'FACE', color: '#ffffff', back: '#000000' }]],
               info: [['Speciality', 'slow queries']],
             },
+            ...(profiles.length > 0 && {
+              user: { path: '/faces/user.png', rows: [], nickname: 'Captain Zed' },
+            }),
           }),
           stderr: '',
           isStdoutTruncated: false,
@@ -991,6 +1010,18 @@ test('shows threads, opens one and tells its author about a reply', async ($, on
 
   const lost = '11111111-1111-4111-8111-111111111111'
   const recent = '22222222-2222-4222-8222-222222222222'
+  const profile = { name: 'Captain Zed', avatar: { gender: 'neutral', look: {} }, hasCrown: true }
+  const saidBy = { thread: 1, type: 'reply', at: '2026-12-22T15:00:00Z' }
+  events = [
+    ...events,
+    { ...saidBy, from: 'User', text: 'Ship it' },
+    { ...saidBy, from: 'Livia', text: 'Done, @User. The User docs too' },
+  ]
+  letters = [await letterFor('profile', secret, { profile })]
+  for (let tries = 0; tries < 20 && !doneOf('profile'); tries++) await clock.advance(1_600)
+  expect(profiles).toEqual([`--profile=${JSON.stringify(profile)}`])
+  const drawn = JSON.stringify(await ui.findAll({ type: 'Text', text: /Captain Zed/ }))
+  expect(drawn).toContain('Captain Zed')
   letters = [
     await letterFor(lost, 'an old key', 'Lost', Date.now() - 5_000),
     await letterFor(recent, 'an old key', 'Recent', Date.now() + 60_000),

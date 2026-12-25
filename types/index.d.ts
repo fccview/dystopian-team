@@ -48,6 +48,7 @@ export type Portrait = {
   rows: { text: string; color: string; back: string }[][]
   info?: [string, string][]
   left?: string
+  nickname?: string
 }
 
 export type Category = { name: string; about?: string; parent?: string }

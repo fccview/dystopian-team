@@ -69,7 +69,7 @@ export function Author($: EngineInterface, e: PaneInput, view: View, post: Messa
   return (
     <Box position="relative" flexShrink={0}>
       <Text bold color={colorOf(name)}>
-        {nameOf(post)}
+        {nameOf(view, name)}
       </Text>
       <Box
         position="absolute"
@@ -83,7 +83,7 @@ export function Author($: EngineInterface, e: PaneInput, view: View, post: Messa
         backgroundColor="userMessageBackground"
       >
         <Text bold color={colorOf(name)}>
-          {nameOf(post)}
+          {nameOf(view, name)}
         </Text>
         <Text>{name === PERSON ? 'Board owner' : (roleOf(view, name) ?? 'Member')}</Text>
         {Presence($, e, view, name)}

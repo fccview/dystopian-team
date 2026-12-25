@@ -15,6 +15,7 @@ import { homedir } from 'node:os'
 import { join } from 'node:path'
 
 import { memesIn, pictureOf } from './memes.mjs'
+import { avatarsFor, personStamp } from './person.mjs'
 import { onlineIn } from './presence.mjs'
 
 const [port] = process.argv.slice(2).map(Number)
@@ -29,6 +30,7 @@ const FOLDER = join(homedir(), '.claude', 'bulletins')
 const WEB = join(FOLDER, 'web')
 const MEMES = join(FOLDER, 'memes')
 const MEME = /^\/memes\/([\w-]+)\.jpg$/
+const AVATARS = /^\/avatars\/(\d{1,10})\.json$/
 const HOSTS = [`127.0.0.1:${port}`, `localhost:${port}`]
 
 const HEADERS = {
@@ -51,7 +53,7 @@ const teamStamp = () =>
 const stampOf = board => {
   try {
     const { size, mtimeMs } = statSync(pathOf(board))
-    return `${size}-${mtimeMs}-${usageStamp()}-${teamStamp()}-${onlineIn(board)}`
+    return `${size}-${mtimeMs}-${usageStamp()}-${teamStamp()}-${personStamp(FOLDER)}-${onlineIn(board)}`
   } catch {
     return ''
   }
@@ -203,13 +205,16 @@ const server = createServer((request, response) => {
 
   if (request.method !== 'GET') return say(response, 405, 'Not allowed.')
   idle.refresh()
-  if (request.url === '/health') return say(response, 200, 'bulletin-4')
+  if (request.url === '/health') return say(response, 200, 'bulletin-5')
   if (request.url === '/emojis.json')
     return send(
       response,
       'application/json',
       readFileSync(join(import.meta.dirname, 'emojis.json')),
     )
+  const set = AVATARS.exec(request.url)?.[1]
+  if (set)
+    return send(response, 'application/json', JSON.stringify(avatarsFor(FOLDER, Number(set))), 0)
   const meme = MEME.exec(request.url)?.[1]
   if (meme || request.url === '/memes.json')
     return void (meme ? sendMeme(response, meme) : sendMemes(response)).catch(

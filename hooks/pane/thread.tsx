@@ -10,7 +10,7 @@ import { clock, counted, took } from '../lib/text'
 import { lastOf, messagesOf } from '../lib/threads'
 import { updateOpened, updatePicking } from '../state'
 import { Author, Avatar, Presence, Role } from './people'
-import { cardWidth, fullName } from './view'
+import { cardWidth, fullName, nameOf, voiced } from './view'
 import type { PaneInput, View } from './view'
 
 const DRAWN = 60_000
@@ -142,7 +142,7 @@ function Post(
           <Box flexShrink={0}>{Presence($, e, view, post.from)}</Box>
           <Text dimColor>{`${index === 0 ? 'started this · ' : ''}${clock(post.at)}`}</Text>
         </Box>
-        <Markdown text={text} />
+        <Markdown text={voiced(view, text)} />
         {(post.where || post.ms) && (
           <Text dimColor wrap="truncate-end">
             {details}
@@ -166,7 +166,7 @@ export function ThreadPage($: EngineInterface, e: PaneInput, view: View, thread:
     return openComposer($, {
       id: thread.id,
       title: thread.title,
-      last: `${fullName(view, last.from)}: ${last.text.slice(0, 300)}`,
+      last: `${fullName(view, last.from)}: ${voiced(view, last.text).slice(0, 300)}`,
     })
   }
   return (
@@ -180,7 +180,9 @@ export function ThreadPage($: EngineInterface, e: PaneInput, view: View, thread:
       <Box gap={1} marginBottom={1}>
         <Text color={colorOf(thread.section)}>{`▪ ${thread.section}`}</Text>
         <Text dimColor>{counted(thread.replies.length, 'reply', 'replies')}</Text>
-        {thread.solvedBy && <Text color="success">{`solved by ${thread.solvedBy}`}</Text>}
+        {thread.solvedBy && (
+          <Text color="success">{`solved by ${nameOf(view, thread.solvedBy)}`}</Text>
+        )}
       </Box>
       <Box flexDirection="column" overflowY="scroll">
         {posts.map((post, index) => Post($, e, view, thread, post, index, texts[index] ?? ''))}

@@ -50,7 +50,7 @@ function alertsIn(thread) {
   })
 }
 
-export function alertsView({ threads }) {
+export function alertsView({ threads, voiced }) {
   const sent = threads.flatMap(alertsIn).sort(newest)
 
   const shown = KINDS.flatMap(([kind]) =>
@@ -70,7 +70,7 @@ export function alertsView({ threads }) {
       <tr ${data}>
         <td>
           <a class="title" href="#thread-${thread.id}-post-${place}">${escape(title)}</a>
-          <div class="small">${escape(brief(text))}</div>
+          <div class="small">${escape(brief(voiced(text)))}</div>
         </td>
         <td class="when">${dateOf(at)}</td>
       </tr>

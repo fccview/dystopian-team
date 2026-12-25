@@ -43,7 +43,9 @@ export async function drawFaces($: EngineInterface): Promise<void> {
   try {
     const teams = `${await claudeFolder($)}/forum-teams`
     const saved = (await $.fs.exists(teams)) ? (await $.fs.stat(teams)).mtimeMs : 0
-    const wanted = `${live.board} ${saved} ${live.people}`
+    const person = `${await boardsFolder($)}/person.json`
+    const changed = (await $.fs.exists(person)) ? (await $.fs.stat(person)).mtimeMs : 0
+    const wanted = `${live.board} ${saved} ${changed} ${live.people}`
     if (wanted === drawn) return
     drawn = wanted
     const args = ['faces', '--session', await currentBoard($)]

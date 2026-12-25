@@ -5,8 +5,16 @@ import { readWebKey, updateWebKey } from '../state'
 import { boardsFolder, currentBoard } from './files'
 import { saveMind } from './memory'
 import type { Mind } from './memory'
-import { savePermit, saveReaction, saveReply, saveShout, saveThread, wakeIfNeeded } from './posts'
-import type { MemeGiven, NewCategory } from './posts'
+import {
+  savePermit,
+  saveProfile,
+  saveReaction,
+  saveReply,
+  saveShout,
+  saveThread,
+  wakeIfNeeded,
+} from './posts'
+import type { MemeGiven, NewCategory, Profile } from './posts'
 import { openOutside, runBulletin } from './scripts'
 import type { Failure, Outcome } from './scripts'
 import { saveStaff, tellStaff } from './staff'
@@ -39,6 +47,7 @@ type Letter = {
   staff?: Staff
   mind?: Mind
   shout?: { text: string }
+  profile?: Profile
   start?: NewThread
 }
 
@@ -91,7 +100,8 @@ async function reply($: EngineInterface, folder: string, { id, thread, text, mem
 }
 
 async function handle($: EngineInterface, folder: string, letter: Letter): Promise<void> {
-  const { id, shout, mind, staff, permit, reaction, start } = letter
+  const { id, shout, mind, staff, permit, reaction, start, profile } = letter
+  if (profile) return answer($, folder, id, answerFrom(await saveProfile($, profile), 1))
   if (shout) {
     const error = await saveShout($, String(shout.text))
     return answer($, folder, id, answerWith(error, 1))

@@ -2123,6 +2123,151 @@ td .staff {
   margin: 2px 0 0;
 }
 
+.me {
+  align-self: center;
+  margin-left: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.me .face {
+  width: 26px;
+  height: 26px;
+  border-color: var(--on-bar);
+  border-radius: 50%;
+}
+
+.me:hover .face,
+.me:focus-visible .face {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+.me-box {
+  width: min(760px, calc(100vw - 24px));
+  max-height: calc(100vh - 24px);
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  background: var(--panel);
+  color: var(--ink);
+}
+
+.me-box::backdrop {
+  background: #000a;
+}
+
+.me-box h3 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.me-close {
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: bold 18px/1 var(--font);
+  cursor: pointer;
+}
+
+.me-box .answer {
+  margin: 0;
+}
+
+.me-parts {
+  display: flex;
+}
+
+.me-now {
+  flex: 0 0 190px;
+  padding: 14px;
+  border-right: 1px solid var(--line);
+  background: var(--panel-alternate);
+  font-size: 11px;
+}
+
+.me-now > * {
+  display: block;
+}
+
+.me-face {
+  width: 144px;
+  height: 144px;
+  margin: 0 0 9px;
+  border: 1px solid var(--field-line);
+  border-radius: 3px;
+  image-rendering: pixelated;
+}
+
+.me-name {
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.me-facts .more {
+  display: none;
+}
+
+.me-full {
+  margin-top: 11px;
+}
+
+.me-box .form {
+  flex: 1;
+  min-width: 0;
+}
+
+.me-box .form p {
+  margin: -5px 0 12px;
+}
+
+.me-faces {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 7px;
+  min-height: 118px;
+}
+
+.me-faces button {
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 5px;
+  background: none;
+  cursor: pointer;
+}
+
+.me-faces img {
+  display: block;
+  width: 100%;
+  border-radius: 3px;
+  image-rendering: pixelated;
+}
+
+.me-faces button:hover {
+  border-color: var(--field-line);
+}
+
+.me-faces button[aria-pressed='true'],
+.me-faces button:focus-visible {
+  border-color: var(--accent);
+  outline: none;
+}
+
+.me-more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin: 11px 0;
+}
+
+.me-more .check {
+  margin: 0;
+}
+
 @media (max-width: 680px) {
   body {
     padding: 4px;
@@ -2164,6 +2309,24 @@ td .staff {
 
   .tabs a {
     padding: 8px 9px;
+  }
+
+  .me-parts {
+    display: block;
+  }
+
+  .me-now {
+    border: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .me-face {
+    width: 72px;
+    height: 72px;
+  }
+
+  .me-faces {
+    grid-template-columns: repeat(4, 1fr);
   }
 
   .find input {

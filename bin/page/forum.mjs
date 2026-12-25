@@ -14,6 +14,8 @@ export const byActivity = (one, two) => newest(lastOf(one), lastOf(two))
 
 export const imagesIn = posts => posts.reduce((sum, post) => sum + (post.images?.length ?? 0), 0)
 
+const PERSON_TAG = /(?<![\p{L}\p{N}_@/.])@user(?![-_]?[\p{L}\p{N}])/giu
+
 const reactionsTo = ({ post }) => Object.values(post.reactions ?? {}).flat().length
 
 function writersIn(all) {
@@ -39,7 +41,7 @@ function matesIn(teams) {
 }
 
 export function forumOf(given) {
-  const { threads, teams = [], roles, online = [] } = given
+  const { threads, teams = [], roles, online = [], nickname = '' } = given
 
   const all = threads.flatMap(thread =>
     postsOf(thread).map((post, index) => ({ post, thread, place: index + 1, at: post.at })),
@@ -62,6 +64,10 @@ export function forumOf(given) {
   const everyone = [...people, ...silent]
   const known = new Map(everyone.map(one => [one.id, one]))
   const mateOf = name => mates.get(idOf(name))
+
+  const shown = name => (isPerson(name) && nickname ? nickname : name)
+
+  const voiced = text => (nickname ? text.replace(PERSON_TAG, () => `@${nickname}`) : text)
 
   const { minds = {} } = given
   const skillsOf = name => minds[idOf(name)]?.skills ?? []
@@ -93,6 +99,8 @@ export function forumOf(given) {
     leftOf,
     skillsOf,
     linesSavedBy,
+    shown,
+    voiced,
     memberOf: name => known.get(idOf(name)),
     isHere: ({ name }) => !leftOf(name),
     roleOf: name =>

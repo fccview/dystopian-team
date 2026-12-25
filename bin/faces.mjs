@@ -341,6 +341,12 @@ const EXTRAS = {
     for (const x of [6, 11, 16]) box(x, 0, 2, 2, '#f3c94b')
     for (const x of [8, 11, 14]) box(x, 3, 2, 1, '#d8495b')
   },
+  wrinkles: (box, skin) => {
+    box(8, 13, 2, 1, skin[1])
+    box(14, 13, 2, 1, skin[1])
+    box(8, 15, 1, 2, skin[1])
+    box(15, 15, 1, 2, skin[1])
+  },
   freckles: (box, skin) => {
     for (const [x, y] of [
       [8, 13],
@@ -351,6 +357,8 @@ const EXTRAS = {
       box(x, y, 1, 1, skin[1])
   },
 }
+
+const ON_SKIN = ['freckles', 'wrinkles']
 
 const MOUTHS = {
   smile: (box, skin, lip) => {
@@ -429,10 +437,10 @@ function draw({
   }
   box(12, 12, 1, 2, skin[1])
   box(11, 13, 1, 1, skin[1])
-  if (extras.includes('freckles')) EXTRAS.freckles(box, skin)
+  for (const one of extras) if (ON_SKIN.includes(one)) EXTRAS[one](box, skin)
   MOUTHS[mouth](box, skin, isFeminine ? '#b5424f' : tone >= 3 ? '#3f1f18' : '#84453b')
   FRONT[hair]?.(box, shades)
-  extras.filter(one => one !== 'freckles').forEach(one => EXTRAS[one](box, skin))
+  extras.filter(one => !ON_SKIN.includes(one)).forEach(one => EXTRAS[one](box, skin))
   return cells
 }
 
@@ -562,6 +570,55 @@ export function lookFor(name, gender = 'neutral', role = '') {
   }
 }
 
+const PEOPLE = [
+  ['female', 4],
+  ['male', 2],
+  ['neutral', 0],
+  ['female', 3, 'older'],
+  ['male', 4],
+  ['female', 1],
+  ['male', 5, 'older'],
+  ['neutral', 3],
+  ['female', 2],
+  ['male', 3],
+  ['female', 5],
+  ['neutral', 4],
+  ['male', 1],
+  ['female', 0, 'older'],
+  ['male', 4, 'older'],
+  ['neutral', 2],
+]
+
+export function looksFor(seed, set) {
+  const used = { female: 0, male: 0, neutral: 0 }
+  return PEOPLE.map(([gender, skin, age], index) => {
+    const name = `${seed} ${set} ${index}`
+    const { hair, extras } = STYLES[gender]
+    const first = pick(
+      `${seed} ${set}`,
+      gender,
+      hair.map((_, place) => place),
+    )
+    const colors = [0, 5].includes(skin) ? LIGHT_HAIR : DARK_HAIR
+    const worn = pick(name, 'extras', extras)
+    return {
+      gender,
+      look: {
+        ...lookFor(name, gender),
+        skin,
+        hair: hair[(first + used[gender]++) % hair.length],
+        hairColor: pick(
+          name,
+          'hair colour',
+          age ? ['grey', 'white'] : colors.filter(one => one !== 'grey'),
+        ),
+        clothes: pick(name, 'clothes', ['shirt', 'tee', 'hoodie', 'blazer']),
+        extras: age ? [...worn.filter(one => one !== 'freckles'), 'wrinkles'] : worn,
+      },
+    }
+  })
+}
+
 const CHOICES = {
   skin: SKINS.map((_, index) => index),
   hair: Object.keys(FRONT),
@@ -669,8 +726,11 @@ const backgroundOf = name => hexMix(NAME_COLORS[hash(name) % NAME_COLORS.length]
 export const textFace = (name, gender, look) =>
   glyphRows(draw({ ...look, gender, color: backgroundOf(name), isSmall: true }))
 
+export const pictureFace = (name, gender, look, scale = SCALE) =>
+  png(draw({ ...look, gender, color: backgroundOf(name) }), scale)
+
 export function saveFace(folder, name, gender, look) {
-  const bytes = png(draw({ ...look, gender, color: backgroundOf(name) }), SCALE)
+  const bytes = pictureFace(name, gender, look)
   const path = join(folder, `${createHash('sha256').update(bytes).digest('hex').slice(0, 24)}.png`)
   if (existsSync(path)) return path
   mkdirSync(folder, { recursive: true, mode: 0o700 })

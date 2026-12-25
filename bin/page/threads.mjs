@@ -141,7 +141,7 @@ export function forumViews(forum) {
   ]
 
   const shoutLine = ({ at, text }) =>
-    html`<li><time>[${dateOf(at)}]</time> <b>User</b>: ${inline(text)}</li>`
+    html`<li><time>[${dateOf(at)}]</time> <b>${escape(forum.shown('User'))}</b>: ${inline(text)}</li>`
 
   const shoutInput = html`
     <div class="shout-row own">
@@ -228,7 +228,7 @@ export function topicViews(forum) {
         : html`<span class="emoji">${escape(emoji)}</span>`
 
     const line = ([emoji, names]) =>
-      html`<li><span>${escape(emoji)}</span><span>${escape(names.join(', '))}</span></li>`
+      html`<li><span>${escape(emoji)}</span><span>${escape(names.map(forum.shown).join(', '))}</span></li>`
 
     const stack = html`
       <div class="stack" tabindex="0" role="group" aria-label="${counted(total, 'reaction', 'reactions')}">
@@ -255,7 +255,9 @@ export function topicViews(forum) {
   const message = (thread, post, place) => {
     const id = `thread-${thread.id}-post-${place}`
     const images = post.images ?? []
-    const words = [post.text, post.where ?? '', ...images.map(one => one.alt)].join(' ').trim()
+    const words = [forum.voiced(post.text), post.where ?? '', ...images.map(one => one.alt)]
+      .join(' ')
+      .trim()
     const details = [post.where, post.ms && `${post.ms} ms`].filter(Boolean)
     const canAnswer = download && !isPerson(post.from)
     return html`

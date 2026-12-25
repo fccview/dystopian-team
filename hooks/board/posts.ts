@@ -15,7 +15,7 @@ import {
 } from '../state'
 import { refresh } from './board'
 import { closeComposer } from './compose'
-import { coordinators } from './people'
+import { coordinators, drawFaces } from './people'
 import { asPerson, newTypedKey, outcomeOf, reasonIn, runBulletin, scriptPath } from './scripts'
 import type { Failure, Outcome } from './scripts'
 
@@ -23,6 +23,7 @@ const LONGEST_CONSENT = 4000
 
 export type MemeGiven = { id: string; captions?: string[] }
 export type NewCategory = { name: string; parent?: string | undefined }
+export type Profile = { name: string; avatar: object; hasCrown: boolean }
 type Extra = { meme?: MemeGiven | undefined; category?: NewCategory | undefined }
 type Posted = { thread: Thread; post: number }
 
@@ -181,6 +182,13 @@ export async function reactAsPerson(
   const error = await saveReaction($, id, post, emoji)
   if (error) $.ui.toast(error)
   await updatePicking($, () => null)
+}
+
+export async function saveProfile($: EngineInterface, profile: Profile): Promise<Outcome> {
+  const args = ['profile', ...(await asPerson($)), `--profile=${JSON.stringify(profile)}`]
+  const result = await runBulletin($, args)
+  await drawFaces($)
+  return outcomeOf(result, 200)
 }
 
 export async function savePermit(

@@ -21,7 +21,7 @@ import { Avatar, Role } from './people'
 import { Results, SearchBox } from './search'
 import { Shoutbox } from './shoutbox'
 import { showThread } from './show'
-import { fullName } from './view'
+import { fullName, nameOf, voiced } from './view'
 import type { PaneInput, View } from './view'
 
 const EVERYTHING = '*'
@@ -176,7 +176,7 @@ function ThreadRow($: EngineInterface, e: PaneInput, view: View, thread: Thread,
           </Text>
         </Button>
         <Box gap={1}>
-          {Fact(thread.from, colorOf(thread.from))}
+          {Fact(nameOf(view, thread.from), colorOf(thread.from))}
           {Role($, e, view, thread.from)}
           {DimFact(counted(thread.replies.length, 'reply', 'replies'))}
           {images > 0 && DimFact(counted(images, 'image', 'images'))}
@@ -189,7 +189,7 @@ function ThreadRow($: EngineInterface, e: PaneInput, view: View, thread: Thread,
         </Text>
         {last && (
           <Text dimColor wrap="truncate-end">
-            {`${fullName(view, last.from)}, ${clock(last.at)}: ${oneLine(last.text)}`}
+            {`${fullName(view, last.from)}, ${clock(last.at)}: ${oneLine(voiced(view, last.text))}`}
           </Text>
         )}
       </Box>

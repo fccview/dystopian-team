@@ -12,8 +12,8 @@ const RANKS = [
 export const slug = name =>
   idOf(name).replace(/[^a-z0-9]/gu, letter => `_${letter.codePointAt(0).toString(36)}`)
 
-export function peopleParts({ memberOf, leftOf, awake, download }) {
-  const user = (name, label = name) =>
+export function peopleParts({ memberOf, leftOf, awake, download, shown }) {
+  const user = (name, label = shown(name)) =>
     memberOf(name)
       ? html`<a class="user" href="#member-${slug(name)}">${escape(label)}</a>`
       : escape(label)
@@ -22,8 +22,8 @@ export function peopleParts({ memberOf, leftOf, awake, download }) {
 
   const tagged = (name, label) =>
     memberOf(name)
-      ? html`<a class="user tagged" href="#member-${slug(name)}">${face(name)}${escape(label)}</a>`
-      : escape(label)
+      ? html`<a class="user tagged" href="#member-${slug(name)}">${face(name)}${escape(isPerson(name) ? `@${shown(label.slice(1))}` : label)}</a>`
+      : escape(isPerson(name) ? `@${shown(label.slice(1))}` : label)
 
   const status = name => {
     const gone = leftOf(name)

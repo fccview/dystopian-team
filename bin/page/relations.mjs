@@ -121,7 +121,7 @@ function standOut(links, posted, user) {
 }
 
 export function relationsPane(forum, crews) {
-  const { everyone, taggers, posted, leftOf, roleOf, memberOf } = forum
+  const { everyone, shown, taggers, posted, leftOf, roleOf, memberOf } = forum
   const isHub = ({ id, name }) => isPerson(name) || id === 'claude' || taggers[id] === true
   const links = relationsIn(forum, crews)
   const inCrew = new Map()
@@ -131,7 +131,7 @@ export function relationsPane(forum, crews) {
 
   const people = everyone.map(one => ({
     id: one.id,
-    name: one.name,
+    name: shown(one.name),
     face: one.index,
     role: roleOf(one.name),
     posts: one.written.length,

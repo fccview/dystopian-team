@@ -40,6 +40,7 @@ import {
 } from './minds.mjs'
 import { allEmojis, closeTo, emojiFor } from './emojis.mjs'
 import { MAX_TITLE } from './limits.mjs'
+import { readPerson, savePerson, wornBy } from './person.mjs'
 import { onlineIn } from './presence.mjs'
 
 const USAGE = `Usage:
@@ -110,6 +111,7 @@ const names = [
   'of',
   'replace',
   'file',
+  'profile',
 ]
 
 const { values, positionals } = parseArgs({
@@ -147,6 +149,7 @@ const {
   of: owner,
   replace,
   file: given,
+  profile: typedProfile,
   sessions: isList,
   json,
   off,
@@ -533,14 +536,15 @@ const mindsFor = people => {
 }
 
 const faceOf = (name, saved) => {
+  if (same(name, 'user')) {
+    const person = readPerson(folder)
+    const face = ['User', person.avatar.gender, wornBy(person)]
+    return { path: saveFace(join(folder, 'faces'), ...face), rows: textFace(...face) }
+  }
+
   const known = GENDERS.includes(saved?.gender) ? saved.gender : genders[name.toLowerCase()]
   const made = lookFor(name, known, saved?.role ?? roles[name.toLowerCase()])
-  const own =
-    saved?.look && !problemWith(saved.look)
-      ? saved.look
-      : same(name, 'user')
-        ? { ...made, extras: ['crown'] }
-        : made
+  const own = saved?.look && !problemWith(saved.look) ? saved.look : made
   const face = [saved?.name ?? name, known ?? 'neutral', own]
   return { path: saveFace(join(folder, 'faces'), ...face), rows: textFace(...face) }
 }
@@ -607,7 +611,7 @@ const isOurs = async port => {
     return (
       (await (
         await fetch(`http://127.0.0.1:${port}/health`, { signal: AbortSignal.timeout(500) })
-      ).text()) === 'bulletin-4'
+      ).text()) === 'bulletin-5'
     )
   } catch {
     return false
@@ -682,6 +686,21 @@ const withMeme = async (id, send) => {
     rmSync(drawn, { force: true })
   }
 }
+
+const membersHere = () =>
+  [
+    ...new Map(
+      [
+        ...Object.values(teammates()).map(one => one.name),
+        ...load()
+          .threads.flatMap(postsOf)
+          .map(post => post.from),
+        ...Object.keys(roles),
+      ]
+        .map(name => [name.toLowerCase(), name])
+        .reverse(),
+    ).values(),
+  ].filter(name => !same(name, 'user'))
 
 const SHOWN_SHOUTS = 10
 const MAX_SHOUT = 500
@@ -787,7 +806,7 @@ const commands = {
     const teams = teamsHere()
     const posts = threads.flatMap(postsOf)
     const people = [
-      ...new Set([...posts.map(post => post.from.toLowerCase()), ...Object.keys(team)]),
+      ...new Set(['user', ...posts.map(post => post.from.toLowerCase()), ...Object.keys(team)]),
     ]
     console.log(
       pageOf({
@@ -797,6 +816,7 @@ const commands = {
         shouts,
         categories,
         roles,
+        nickname: readPerson(folder).name,
         taggers: Object.fromEntries(
           people.filter(canTagAll).map(name => [name, isCoordinator(name)]),
         ),
@@ -822,7 +842,9 @@ const commands = {
   },
   faces() {
     const team = teammates()
+    const nickname = readPerson(folder).name
     const people = new Set([
+      'user',
       ...Object.keys(roles),
       ...load()
         .threads.flatMap(postsOf)
@@ -836,6 +858,7 @@ const commands = {
             {
               ...faceOf(name, team[name]),
               info: infoOf(team[name]),
+              ...(name === 'user' && nickname && { nickname }),
               ...(hasLeft(team[name]) && { left: team[name].status }),
             },
           ]),
@@ -1018,21 +1041,18 @@ const commands = {
     if (thread.section !== target) write({ type: 'move', thread: thread.id, section: target })
     console.log(`${heading(thread)} is in ${target}.`)
   },
+  profile() {
+    if (!isUser) fail('Only the user changes their own profile.')
+    try {
+      savePerson(folder, JSON.parse(typedProfile ?? ''), membersHere())
+    } catch (error) {
+      fail(error.message)
+    }
+    console.log('Saved your profile.')
+  },
   permit() {
     const wanted = positionals.slice(1).join(' ').trim()
-    const known = [
-      ...new Map(
-        [
-          ...Object.values(teammates()).map(one => one.name),
-          ...load()
-            .threads.flatMap(postsOf)
-            .map(post => post.from),
-          ...Object.keys(roles),
-        ]
-          .map(name => [name.toLowerCase(), name])
-          .reverse(),
-      ).values(),
-    ].filter(name => !same(name, 'user'))
+    const known = membersHere()
     if (!wanted)
       return console.log(
         `These can tag @everyone: ${['User', ...new Set(['Claude', ...known.filter(canTagAll)])].join(', ')}`,

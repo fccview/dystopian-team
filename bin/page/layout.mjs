@@ -3,6 +3,7 @@ import { join } from 'node:path'
 
 import { counted, dateOf, escape, html, show } from './html.mjs'
 import { favicon, logo } from './logo.mjs'
+import { meButton, meDialog } from './me.mjs'
 import { iconStyles } from './text.mjs'
 
 const LIMITS = { five_hour: '5 hours', seven_day: 'Week' }
@@ -31,6 +32,7 @@ const LIVE = [
   'shouts',
   'memory',
   'alerts',
+  'profile',
   'updates',
 ]
 
@@ -51,10 +53,10 @@ function usage(limits) {
 }
 
 function facesStyle({ everyone, faces }) {
-  return [...everyone]
+  const drawn = [...everyone]
     .sort((one, two) => one.index - two.index)
     .map(({ id, index }) => `.face-${index}{background-image:url(${faces[id]})}`)
-    .join('\n')
+  return [...drawn, `.face-me{background-image:url(${faces.user})}`].join('\n')
 }
 
 function header({ title, threads, all, people, limits, download }) {
@@ -82,7 +84,8 @@ function header({ title, threads, all, people, limits, download }) {
   `
 }
 
-function tabs({ teams, download }) {
+function tabs(forum) {
+  const { teams, download } = forum
   return html`
     <nav class="tabs" aria-label="Main">
       <a href="#top">Forum</a>
@@ -92,6 +95,7 @@ function tabs({ teams, download }) {
       ${download && '<a class="alerts-tab" href="#alerts">Notifications</a>'}
       <a href="#attachments">Attachments</a>
       ${download && '<span class="light" role="status">Connecting</span>'}
+      ${download && meButton(forum)}
     </nav>
   `
 }
@@ -144,6 +148,7 @@ ${iconStyles(forum.icons).join('\n')}</style></head>`,
     `<main>${views.join('\n')}</main>`,
     answer,
     `${footer(forum)}</div>`,
+    download ? meDialog() : '',
     download ? '<div class="popups" role="status"></div>' : '',
     `<script>${scripts(!!download)}</script></body></html>`,
   ]
