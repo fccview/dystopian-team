@@ -3,13 +3,9 @@ import { spawn } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import {
   appendFileSync,
-  closeSync,
   existsSync,
-  fstatSync,
   mkdirSync,
-  openSync,
   readFileSync,
-  readSync,
   readdirSync,
   renameSync,
   rmSync,
@@ -179,52 +175,18 @@ if (from?.toLowerCase() === 'everyone')
 
 const folder = join(homedir(), '.claude', 'bulletins')
 const links = join(folder, 'sessions')
-const projects = join(homedir(), '.claude', 'projects')
 const ID = /^[0-9a-f-]{36}$/
 
 const list = path => (existsSync(path) ? readdirSync(path) : [])
 
 const linkOf = id => {
+  if (!ID.test(id)) return id
   const path = join(links, id)
-  return existsSync(path) ? readFileSync(path, 'utf8').trim() : id
+  const linked = existsSync(path) ? readFileSync(path, 'utf8').trim() : id
+  return ID.test(linked) ? linked : id
 }
 
-const endOf = path => {
-  const handle = openSync(path, 'r')
-  const { size } = fstatSync(handle)
-  const buffer = Buffer.alloc(Math.min(size, 256 * 1024))
-  readSync(handle, buffer, 0, buffer.length, size - buffer.length)
-  closeSync(handle)
-  return buffer.toString('utf8')
-}
-
-const isContinuedHere = id =>
-  list(projects)
-    .map(project => join(projects, project, `${id}.jsonl`))
-    .filter(existsSync)
-    .some(path =>
-      endOf(path)
-        .split('\n')
-        .some(
-          line =>
-            line.includes('"type":"continued-in"') &&
-            line.includes(`"continuedInSessionId":"${session}"`),
-        ),
-    )
-
-const findBoard = () => {
-  if (existsSync(join(links, session))) return linkOf(session)
-  const known = [
-    ...new Set([...list(folder).map(name => name.replace(/\.jsonl$/, '')), ...list(links)]),
-  ].filter(id => ID.test(id) && id !== session)
-  const earlier = known.find(isContinuedHere)
-  if (!earlier) return session
-  mkdirSync(links, { recursive: true, mode: 0o700 })
-  writeFileSync(join(links, session), linkOf(earlier), { mode: 0o600 })
-  return linkOf(earlier)
-}
-
-const board = findBoard()
+const board = linkOf(session)
 const file = join(folder, `${board}.jsonl`)
 const seenFolder = join(folder, 'seen', board)
 mkdirSync(seenFolder, { recursive: true, mode: 0o700 })
@@ -535,19 +497,19 @@ const mindNote = () => {
   const folder = mindOf(from)
   const { lines } = memoryIn(folder, board)
   const earlier = sessionsIn(folder).filter(one => one.board !== board && one.lines.length).length
-  const skills = skillsIn(folder)
+  const skills = skillsIn(folder).filter(one => one.session === board)
   return [
     `Your memory of this session, ${lines.length} of ${MAX_LINES} lines. Only you write in it:`,
     lines.length ? showLines(lines) : '  Empty so far.',
     ...(skills.length
       ? [
-          'Your skills. Read one with: skill <name> --from <you>, before you do that kind of work:',
+          'Skills from this board. Read one with: skill <name> --from <you>, before you do that kind of work:',
           ...skills.map(one => `  ${one.name}: ${one.about}`),
         ]
       : []),
     ...(earlier
       ? [
-          `You also have a memory of ${earlier} earlier ${earlier === 1 ? 'session' : 'sessions'}. Read those only when the user or your coordinator asks, with: memory --from <you> --sessions`,
+          `You also have a memory of ${earlier} earlier ${earlier === 1 ? 'session' : 'sessions'}. Read those only when the user asks, with: memory --from <you> --sessions`,
         ]
       : []),
     'Save what you would want to know next time, when it happens: remember --from <you> --section lesson|process|win|loss --thread <number> --text "<one line>", or --section coworker|skill --about <name>.',
@@ -648,7 +610,7 @@ const isOurs = async port => {
     return (
       (await (
         await fetch(`http://127.0.0.1:${port}/health`, { signal: AbortSignal.timeout(500) })
-      ).text()) === 'bulletin-5'
+      ).text()) === 'bulletin-6'
     )
   } catch {
     return false

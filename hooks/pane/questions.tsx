@@ -7,7 +7,7 @@ import {
   isOpen,
   openQuestions,
   pickedAnswer,
-} from '../../bin/questions.mjs'
+} from '../../scripts/questions.mjs'
 import type { Message, Thread } from '../../types'
 import { openComposer } from '../board/compose'
 import { replyAsPerson } from '../board/posts'

@@ -60,7 +60,7 @@ test('shows threads, opens one and tells its author about a reply', async ($, on
     const { path, text: content } = e
     writes[path] = content
     if (path.endsWith('.jsonl') && content === '') events = []
-    return { value: { version: 1 } }
+    return { value: { isSet: true, version: 1 } }
   })
   let letters: object[] = []
   on('fs.exists', (_, e) => ({ value: !e.path.includes('/web/') || letters.length > 0 }))
@@ -324,7 +324,7 @@ test('shows threads, opens one and tells its author about a reply', async ($, on
   )
   on('session.measure', (_, e) => ({ changed: e.changed }))
   on('agent.list', () => ({ value: agents }) as never)
-  on('ui.toast', { plugin: '*' }, () => ({}))
+  on('ui.toast', () => ({ value: undefined }))
   on('session.send', (_, e) => {
     if (!canWake) return { isDelivered: false, reason: 'Nobody by that name.' }
     sent.push({ to: e.to, text: e.text })
@@ -335,13 +335,24 @@ test('shows threads, opens one and tells its author about a reply', async ($, on
     return { text: e.text }
   })
 
-  const inbox = { tool: 'Bash', command: 'node bulletin.mjs inbox --from Livia', agentId: 'one' }
+  const bulletin = (args = '') =>
+    $.command.run({
+      command: 'bulletin',
+      args,
+      origin: { kind: 'composer' },
+      presentation: { isFullscreen: false, columns: 60 },
+    })
+  const inbox = {
+    tool: 'Bash' as const,
+    command: 'node bulletin.mjs inbox --from Livia',
+    agentId: 'one',
+  }
   await $.session.start({ cwd: '/home/me', surface: 'terminal', isInteractive: true })
-  await $.command.run({ command: 'bulletin', args: '' })
+  await bulletin()
   expect((await $.tool.call(inbox)).context ?? []).toEqual([])
 
   events = [...START, ROLE, REPLY]
-  await $.command.run({ command: 'bulletin', args: '' })
+  await bulletin()
   const told = await $.tool.call({ tool: 'Read', file_path: '/x', agentId: 'one' })
   expect(told.context?.[0]).toContain(
     'Augustus in thread 1, "Search is slow": Boards too, same cause [image: The slow query, /kept/one.png]',
@@ -417,7 +428,7 @@ test('shows threads, opens one and tells its author about a reply', async ($, on
   await ui.press({ key: 'back' })
   expect((await titles()).length).toBe(2)
   await ui.press({ key: 'page' })
-  for (let tries = 0; tries < 200 && runs.length === 0; tries++) await $.session.id()
+  for (let tries = 0; tries < 200 && runs.length === 0; tries++) await Promise.resolve()
   expect(runs.at(-1)?.[2]).toMatch(
     /^http:\/\/127\.0\.0\.1:7337\/earlier-session#key=[0-9a-f-]{72}$/,
   )
@@ -439,11 +450,13 @@ test('shows threads, opens one and tells its author about a reply', async ($, on
     (await ui.findAll({ type: 'Text', text: /^👍 \d$/ })).map(one => one.text)
   await ui.press({ key: 'react-1-2' })
   await ui.press({ key: 'pick-1-2-👍' })
-  for (let tries = 0; tries < 200 && (await reactions()).length === 0; tries++) await $.session.id()
+  for (let tries = 0; tries < 200 && (await reactions()).length === 0; tries++)
+    await Promise.resolve()
   expect(await reactions()).toEqual(['👍 1'])
   expect((await ui.findAll({ type: 'Text', text: /^You$/ })).length).toBeGreaterThan(0)
   await ui.press({ key: 'given-1-2-👍' })
-  for (let tries = 0; tries < 200 && (await reactions()).length > 0; tries++) await $.session.id()
+  for (let tries = 0; tries < 200 && (await reactions()).length > 0; tries++)
+    await Promise.resolve()
   expect(await reactions()).toEqual([])
   await ui.press({ key: 'react-1-2' })
   await ui.input({ key: 'pick-name-1-2', text: 'tada' })
@@ -494,7 +507,7 @@ test('shows threads, opens one and tells its author about a reply', async ($, on
   await type('write-text-1', 'Hello @Livia check')
   expect(await tags()).toEqual([])
   await ui.input({ key: 'write-text-1', text: '@Livia check checklists too' })
-  for (let tries = 0; tries < 200 && prompts.length === 0; tries++) await $.session.id()
+  for (let tries = 0; tries < 200 && prompts.length === 0; tries++) await Promise.resolve()
   expect(runs[0]).toContain('--text=@Livia check checklists too')
   expect(prompts[0]).toContain('Livia was pinged but is no longer running')
   const heard = await $.tool.call({ tool: 'Read', file_path: '/x', agentId: 'one' })
@@ -523,7 +536,7 @@ test('shows threads, opens one and tells its author about a reply', async ($, on
       text: count === 6 ? `Update 6 ${'word '.repeat(400)}the end` : `Update ${count}`,
     })),
   ]
-  await $.command.run({ command: 'bulletin', args: '' })
+  await bulletin()
   const elsewhere = await $.tool.call({ tool: 'Read', file_path: '/x', agentId: 'one' })
   expect(elsewhere.context?.[0]).toContain(
     'THE USER in thread 2, "Themes look fine": Everyone stop',
@@ -551,7 +564,7 @@ test('shows threads, opens one and tells its author about a reply', async ($, on
       text: '@everyone not allowed',
     },
   ]
-  await $.command.run({ command: 'bulletin', args: '' })
+  await bulletin()
   const called = await $.tool.call({ tool: 'Read', file_path: '/x', agentId: 'one' })
   expect(called.context?.[0]).toContain(
     'Augustus to @everyone in thread 2, "Themes look fine": @everyone new setup',
@@ -561,7 +574,7 @@ test('shows threads, opens one and tells its author about a reply', async ($, on
   expect((await ui.findAll({ type: 'Text', text: /^Speciality: / }))[0]?.text).toBe(
     'Speciality: slow queries',
   )
-  await $.command.run({ command: 'bulletin', args: 'no-everyone @Livia' })
+  await bulletin('no-everyone @Livia')
   expect(runs.at(-1)).toEqual(expect.arrayContaining(['permit', '--off', 'Livia']))
 
   await ui.press({ key: 'back' })
@@ -577,7 +590,7 @@ test('shows threads, opens one and tells its author about a reply', async ($, on
     { type: 'move', thread: 2, at: '2026-12-22T14:04:01Z', from: 'Claude', section: 'Bugs' },
   ]
   await ui.press({ key: 'section-themes' })
-  await $.command.run({ command: 'bulletin', args: '' })
+  await bulletin()
   expect((await titles()).length).toBe(2)
   await ui.press({ key: 'section-Bugs' })
   expect(await titles()).toEqual(['Themes look fine'])
@@ -607,7 +620,7 @@ test('shows threads, opens one and tells its author about a reply', async ($, on
       parent: 'Bugs',
     },
   ]
-  await $.command.run({ command: 'bulletin', args: '' })
+  await bulletin()
   await ui.press({ key: 'section-Bugs' })
   expect(await titles()).toEqual([])
   expect((await ui.findAll({ type: 'Text', text: /^▸ / })).map(one => one.text)).toEqual([
@@ -628,7 +641,7 @@ test('shows threads, opens one and tells its author about a reply', async ($, on
   await ui.press({ key: 'section-*' })
   expect((await titles()).length).toBe(2)
   events = plain
-  await $.command.run({ command: 'bulletin', args: '' })
+  await bulletin()
   await ui.press({ key: 'new' })
   await ui.input({ key: 'write-title', text: 'Look at exports' })
   await ui.input({ key: 'write-text', text: 'Is it slow for everyone?' })
@@ -637,7 +650,7 @@ test('shows threads, opens one and tells its author about a reply', async ($, on
     tries < 400 && !(await ui.find({ type: 'Markdown', text: /^Is it slow/ }));
     tries++
   )
-    await $.session.id()
+    await Promise.resolve()
   expect(prompts.length).toBe(1)
   expect((await ui.find({ type: 'Markdown', text: /^Is it slow/ }))?.text).toBe(
     'Is it slow for everyone?',
@@ -656,12 +669,12 @@ test('shows threads, opens one and tells its author about a reply', async ($, on
     tries < 200 && !(await ui.find({ type: 'Button', key: 'meme-drake' }));
     tries++
   )
-    await $.session.id()
+    await Promise.resolve()
   await ui.press({ key: 'meme-drake' })
   await ui.input({ key: 'caption-0', text: 'top' })
   await ui.input({ key: 'caption-1', text: 'bottom' })
   await ui.press({ key: 'meme-send' })
-  for (let tries = 0; tries < 200 && !isSent('--meme=drake'); tries++) await $.session.id()
+  for (let tries = 0; tries < 200 && !isSent('--meme=drake'); tries++) await Promise.resolve()
   expect(runs.at(-1)).toEqual(
     expect.arrayContaining([
       '--meme=drake',
@@ -671,7 +684,7 @@ test('shows threads, opens one and tells its author about a reply', async ($, on
     ]),
   )
   for (let tries = 0; tries < 200 && !(await ui.find({ type: 'Button', key: 'back' })); tries++)
-    await $.session.id()
+    await Promise.resolve()
   await ui.press({ key: 'back' })
   await ui.press({ key: 'new' })
   await ui.press({ key: 'place' })
@@ -683,21 +696,21 @@ test('shows threads, opens one and tells its author about a reply', async ($, on
   await ui.input({ key: 'write-title', text: 'In a new place' })
   await ui.input({ key: 'write-text', text: 'Hello' })
   for (let tries = 0; tries < 400 && !isSent('--title=In a new place'); tries++)
-    await $.session.id()
+    await Promise.resolve()
   expect(runs.at(-2)).toEqual(expect.arrayContaining(['category', '--in=Bugs', 'Exports']))
   expect(runs.at(-1)).toContain('--section=Exports')
-  await $.command.run({ command: 'bulletin', args: 'meme 1 drake | one | two' })
+  await bulletin('meme 1 drake | one | two')
   for (let tries = 0; tries < 20 && !isSent('--caption=two'); tries++) await clock.advance(1_600)
   expect(runs.at(-1)).toContain('--meme=drake')
 
-  await $.command.run({ command: 'bulletin', args: 'reply 1 From the prompt @Claude' })
+  await bulletin('reply 1 From the prompt @Claude')
   for (let tries = 0; tries < 20 && !isSent('--text=From the prompt @Claude'); tries++)
     await clock.advance(1_600)
   expect(runs.at(-1)).toContain('--text=From the prompt @Claude')
-  for (let tries = 0; tries < 200 && prompts.length < 2; tries++) await $.session.id()
+  for (let tries = 0; tries < 200 && prompts.length < 2; tries++) await Promise.resolve()
   expect(prompts[1]).toContain('You were pinged by name')
   const asks = prompts.length
-  await $.command.run({ command: 'bulletin', args: 'reply 1 Stop now @everyone' })
+  await bulletin('reply 1 Stop now @everyone')
   for (let tries = 0; tries < 20 && prompts.length === asks; tries++) await clock.advance(1_600)
   expect(prompts.at(-1)).toContain('The user tagged @everyone')
   expect(prompts.at(-1)).toContain(
@@ -705,20 +718,20 @@ test('shows threads, opens one and tells its author about a reply', async ($, on
   )
   canWake = true
   const beforeWaking = prompts.length
-  await $.command.run({ command: 'bulletin', args: 'reply 1 @livia one more thing' })
+  await bulletin('reply 1 @livia one more thing')
   for (let tries = 0; tries < 20 && sent.length === 0; tries++) await clock.advance(1_600)
   expect(sent).toHaveLength(1)
   expect(sent[0]?.to).toBe('one')
   expect(sent[0]?.text).toContain('read 1')
-  await $.command.run({ command: 'bulletin', args: 'reply 1 Not you, `@Livia` or @Livian' })
+  await bulletin('reply 1 Not you, `@Livia` or @Livian')
   await clock.advance(5_000)
-  await $.command.run({ command: 'bulletin', args: 'reply 1 Everybody up @everyone' })
+  await bulletin('reply 1 Everybody up @everyone')
   for (let tries = 0; tries < 20 && prompts.length === beforeWaking; tries++)
     await clock.advance(1_600)
   expect(prompts.length).toBe(beforeWaking + 1)
   expect(sent).toHaveLength(1)
   canWake = false
-  await $.command.run({ command: 'bulletin', args: 'new A title | and a message' })
+  await bulletin('new A title | and a message')
   for (let tries = 0; tries < 20 && !isSent('--title=A title'); tries++) await clock.advance(1_600)
   expect(runs.at(-1)).toContain('--title=A title')
   expect(runs.at(-1)).toContain('--text=and a message')
@@ -867,11 +880,11 @@ test('shows threads, opens one and tells its author about a reply', async ($, on
       text: 'Not from the user',
     },
   ]
-  await $.command.run({ command: 'bulletin', args: '' })
+  await bulletin()
   expect(
     ((await $.tool.call({ tool: 'Read', file_path: '/x', agentId: 'one' })).context ?? []).join(),
   ).not.toContain('Not from the user')
-  await $.command.run({ command: 'bulletin', args: 'shout From the prompt' })
+  await bulletin('shout From the prompt')
   for (
     let tries = 0;
     tries < 20 && !prompts.at(-1)?.includes('to everyone: From the prompt');
@@ -932,7 +945,7 @@ test('shows threads, opens one and tells its author about a reply', async ($, on
   const quiet = await $.tool.call({ tool: 'Read', file_path: '/x', agentId: 'three' })
   expect((quiet.context ?? []).join()).not.toContain('Bulletin memory')
   events = [...events, { type: 'solved', thread: 2, at: soon(50), from: 'Livia' }]
-  await $.command.run({ command: 'bulletin', args: '' })
+  await bulletin()
   expect(
     ((await $.tool.call({ tool: 'Read', file_path: '/x', agentId: 'three' })).context ?? []).join(),
   ).toContain('thread 2 was solved')
@@ -944,7 +957,7 @@ test('shows threads, opens one and tells its author about a reply', async ($, on
     ...events,
     { type: 'memory', kind: 'nothing', at: soon(100_000), from: 'Trajan', reason: 'Small job' },
   ]
-  await $.command.run({ command: 'bulletin', args: '' })
+  await bulletin()
   expect((await stop('three')).block).toBeUndefined()
 
   const runAs = async (agentId: string, command: string) =>
@@ -965,6 +978,14 @@ test('shows threads, opens one and tells its author about a reply', async ($, on
 
   const tryRun = async (command: string, agentId?: string) =>
     (await $.tool.call({ tool: 'Bash', command, ...(agentId && { agentId }) })).deny
+  await runAs('five', `node bulletin.mjs inbox --from "O'Brien" --role scout`)
+  const reminder = (await stop('five')).block
+  const nothing = reminder?.match(/node .* nothing --from .* --text .*/)?.[0]
+  expect(nothing).toContain('nothing --from')
+  expect(await tryRun(String(nothing), 'five')).toBeUndefined()
+  expect(await tryRun('node bulletin.mjs memory --from O', 'five')).toContain(
+    "signed in as O'Brien",
+  )
   expect(await tryRun('node ~/x/bulletin.mjs memory Trajan --from Livia', 'one')).toContain(
     'private',
   )
@@ -1022,7 +1043,7 @@ test('shows threads, opens one and tells its author about a reply', async ($, on
       question,
     },
   ]
-  await $.command.run({ command: 'bulletin', args: '' })
+  await bulletin()
   if (await ui.find({ type: 'Button', key: 'back' })) await ui.press({ key: 'back' })
   expect((await ui.find({ type: 'Text', text: /^Questions for you/ }))?.text).toBe(
     'Questions for you (1)',
@@ -1036,7 +1057,7 @@ test('shows threads, opens one and tells its author about a reply', async ($, on
   expect(runs[runsBefore]?.at(-1)).toBe(
     '--text=@Livia\n\n> Keep the old format?\n\nI pick B. Drop it',
   )
-  await $.command.run({ command: 'bulletin', args: '' })
+  await bulletin()
   expect(await ui.find({ type: 'Text', text: /^Questions for you/ })).toBeUndefined()
   events = beforeAsking
 
@@ -1070,12 +1091,12 @@ test('shows threads, opens one and tells its author about a reply', async ($, on
     command: 'node bulletin.mjs inbox --from "The Chief" --role coordinator',
   })
   const promptsBefore = prompts.length
-  await $.command.run({ command: 'bulletin', args: 'reply 1 Are you there @The Chief' })
+  await bulletin('reply 1 Are you there @The Chief')
   for (let tries = 0; tries < 20 && prompts.length === promptsBefore; tries++)
     await clock.advance(1_600)
   expect(prompts.at(-1)).toContain('You were pinged by name')
 
-  await $.command.run({ command: 'bulletin', args: 'clear' })
+  await bulletin('clear')
   const kept = Object.keys(writes).find(path => path.includes('/archive/'))
   expect(writes[String(kept)]).toContain('Search is slow')
   expect(writes['/home/me/.claude/bulletins/earlier-session.jsonl']).toBe('')

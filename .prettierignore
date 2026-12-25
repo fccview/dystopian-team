@@ -1,4 +1,4 @@
-bin/emojis.json
+scripts/emojis.json
 .claude-plugin/types/
 skills/
-bin/vendor/
+scripts/vendor/

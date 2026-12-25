@@ -33,7 +33,7 @@ function membersFor(text: string): Member[] {
 async function emojisFor($: EngineInterface, text: string): Promise<Member[] | null> {
   const wanted = CODE.exec(text)?.[2]
   if (!wanted || isInCode(text)) return null
-  emojis ??= JSON.parse(await $.fs.read(`${$.plugin.root}/bin/emojis.json`)) as Record<
+  emojis ??= JSON.parse(await $.fs.read(`${$.plugin.root}/scripts/emojis.json`)) as Record<
     string,
     string
   >

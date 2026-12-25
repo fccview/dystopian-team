@@ -1,7 +1,7 @@
 import { expect, test } from 'claude-code/testing'
 
-import { isPlain, refForHost, refInTitle } from '../bin/sites.mjs'
-import { textParts } from '../bin/page/text.mjs'
+import { isPlain, refForHost, refInTitle } from '../scripts/sites.mjs'
+import { textParts } from '../scripts/page/text.mjs'
 
 const { format } = textParts({
   everyone: [],

@@ -1,10 +1,11 @@
 import { expect, test } from 'claude-code/testing'
 
-import { forumOf } from '../bin/page/forum.mjs'
-import { relationsIn } from '../bin/page/relations.mjs'
+import { forumOf } from '../scripts/page/forum.mjs'
+import { relationsIn } from '../scripts/page/relations.mjs'
 
 const thread = {
   id: 1,
+  section: 'notes',
   at: '2026-12-22T14:00:00Z',
   from: 'Ann',
   title: 'Slow search',

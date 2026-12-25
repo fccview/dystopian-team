@@ -8,21 +8,30 @@ type Result = { exitCode: number | null; stdout: string; stderr: string }
 export type Failure = { error: string }
 export type Outcome = { text: string } | Failure
 
-export function scriptPath($: EngineInterface) {
-  return `${$.plugin.root}/bin/bulletin.mjs`
+function scriptPath($: EngineInterface, file: string) {
+  return `${$.plugin.root}/scripts/${file}.mjs`
+}
+
+export function quoted(value: string) {
+  if (value.includes("'") && !/["\\$`!]/.test(value)) return `"${value}"`
+  return `'${value.replaceAll("'", "'\\''")}'`
+}
+
+export function scriptCommand($: EngineInterface, file = 'bulletin') {
+  return `node ${quoted(scriptPath($, file))}`
 }
 
 export async function runBulletin($: EngineInterface, args: string[], stdin?: string) {
-  const command = ['node', scriptPath($), ...args]
+  const command = ['node', scriptPath($, 'bulletin'), ...args]
   return stdin === undefined ? $.process.run(command) : $.process.run(command, { stdin })
 }
 
 export async function openOutside($: EngineInterface, target: string) {
-  return $.process.run(['node', `${$.plugin.root}/bin/open.mjs`, target])
+  return $.process.run(['node', scriptPath($, 'open'), target])
 }
 
 export async function runTeams($: EngineInterface, args: string[], stdin: string) {
-  return $.process.run(['node', `${$.plugin.root}/bin/teams.mjs`, ...args], { stdin })
+  return $.process.run(['node', scriptPath($, 'teams'), ...args], { stdin })
 }
 
 export async function asPerson($: EngineInterface, key: string = crypto.randomUUID()) {

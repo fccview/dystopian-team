@@ -16,7 +16,7 @@ import {
 import { refresh } from './board'
 import { closeComposer } from './compose'
 import { coordinators, drawFaces } from './people'
-import { asPerson, newTypedKey, outcomeOf, reasonIn, runBulletin, scriptPath } from './scripts'
+import { asPerson, newTypedKey, outcomeOf, reasonIn, runBulletin, scriptCommand } from './scripts'
 import type { Failure, Outcome } from './scripts'
 
 const LONGEST_CONSENT = 4000
@@ -53,7 +53,7 @@ function reasonToWake(text: string, gone: string[]): string {
 }
 
 async function wake($: EngineInterface, agentId: string, thread: Thread): Promise<boolean> {
-  const read = `node ${scriptPath($)} read ${thread.id}`
+  const read = `${scriptCommand($)} read ${thread.id}`
   const text = `The user tagged you in bulletin thread ${thread.id}, "${thread.title}". Run this first: ${read}. A note then shows what THE USER wrote. Do what it asks, answer in that thread, then finish.`
   try {
     return (await $.session.send({ to: { agentId }, text })).isDelivered

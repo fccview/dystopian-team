@@ -1,6 +1,6 @@
 import type { EngineInterface } from 'claude-code'
 
-import { outcomeOf, runTeams } from './scripts'
+import { outcomeOf, quoted, runTeams, scriptCommand } from './scripts'
 import type { Outcome } from './scripts'
 
 const ACTS = ['hire', 'open', 'leave', 'rehire', 'close']
@@ -66,7 +66,7 @@ export async function tellStaff($: EngineInterface, staff: Staff, saved: string)
       `If ${name} is running, let them finish the step they are on and hand over in the forum, then stop them.`,
     isLeaving && `Don't start ${name} again.`,
     isOpen &&
-      `The user left the rest of the new member to you: choose a name, gender and character that fit the team's theme, and save them now with \`node ~/.claude/mods/dystopian-team/bin/teams.mjs hire "${team}"\` and {"opening": "<the id above>", "name": "", "gender": "", "character": ""} on stdin. The job, model and effort are the user's choice, so leave them as they are.`,
+      `The user left the rest of the new member to you: choose a name, gender and character that fit the team's theme, and save them now with \`${scriptCommand($, 'teams')} hire ${quoted(team)}\` and {"opening": "<the id above>", "name": "", "gender": "", "character": ""} on stdin. The job, model and effort are the user's choice, so leave them as they are.`,
     (job || act === 'rehire') &&
       'Start them when there is work for them, on their saved model and effort, with a full brief.',
     'Tell the team in the forum in a short post, and update any notes of your own that list the team. Carry on with the rest of the work.',

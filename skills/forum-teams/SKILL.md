@@ -5,19 +5,19 @@ description: Look up the saved forum teams and how they performed, or save a new
 
 # Forum teams
 
-`/start-forum` saves every team in `~/.claude/forum-teams`, one JSON file per team, with its members and every run it did.
+`/dystopian-team:start-forum` saves every team in `~/.claude/forum-teams`, one JSON file per team, with its members and every run it did.
 
 | Command | What it does |
 | --- | --- |
-| `node ~/.claude/mods/dystopian-team/bin/teams.mjs list` | Lists the teams, their members, their results and their last task |
-| `node ~/.claude/mods/dystopian-team/bin/teams.mjs show <team>` | Prints everything about one team, with every run |
-| `node ~/.claude/mods/dystopian-team/bin/teams.mjs create` | Saves a team without starting it, from JSON on stdin. Run `teams.mjs` alone to see the format |
-| `node ~/.claude/mods/dystopian-team/bin/teams.mjs hire <team>` | Adds someone to a saved team, and to its open run, from JSON on stdin. With `"opening": "<id>"` it fills an opening the user made |
-| `node ~/.claude/mods/dystopian-team/bin/teams.mjs open <team>` | Saves an opening: a role and a model, without choosing who yet. `close <team> <id>` takes it back |
-| `node ~/.claude/mods/dystopian-team/bin/teams.mjs leave <team> <member>` | Retires or fires someone, with `{"how": "retired" or "fired", "reason", "replacement"}` on stdin |
-| `node ~/.claude/mods/dystopian-team/bin/teams.mjs rehire <team> <member>` | Brings back someone who left |
-| `node ~/.claude/mods/dystopian-team/bin/teams.mjs promote <team> <member>` | Raises a junior to mid |
-| `node ~/.claude/mods/dystopian-team/bin/teams.mjs look <team> <member>` | Changes someone's avatar or gender, with only the parts to change as JSON on stdin, such as `{"hair": "curly"}`. Run `teams.mjs` alone to see the parts |
+| `node "${CLAUDE_PLUGIN_ROOT}/scripts/teams.mjs" list` | Lists the teams, their members, their results and their last task |
+| `node "${CLAUDE_PLUGIN_ROOT}/scripts/teams.mjs" show <team>` | Prints everything about one team, with every run |
+| `node "${CLAUDE_PLUGIN_ROOT}/scripts/teams.mjs" create` | Saves a team without starting it, from JSON on stdin. Run `node "${CLAUDE_PLUGIN_ROOT}/scripts/teams.mjs"` alone to see the format |
+| `node "${CLAUDE_PLUGIN_ROOT}/scripts/teams.mjs" hire <team>` | Adds someone to a saved team, and to its open run, from JSON on stdin. With `"opening": "<id>"` it fills an opening the user made |
+| `node "${CLAUDE_PLUGIN_ROOT}/scripts/teams.mjs" open <team>` | Saves an opening: a role and a model, without choosing who yet. `close <team> <id>` takes it back |
+| `node "${CLAUDE_PLUGIN_ROOT}/scripts/teams.mjs" leave <team> <member>` | Retires or fires someone, with `{"how": "retired" or "fired", "reason", "replacement"}` on stdin |
+| `node "${CLAUDE_PLUGIN_ROOT}/scripts/teams.mjs" rehire <team> <member>` | Brings back someone who left |
+| `node "${CLAUDE_PLUGIN_ROOT}/scripts/teams.mjs" promote <team> <member>` | Raises a junior to mid |
+| `node "${CLAUDE_PLUGIN_ROOT}/scripts/teams.mjs" look <team> <member>` | Changes someone's avatar or gender, with only the parts to change as JSON on stdin, such as `{"hair": "curly"}`. Run `node "${CLAUDE_PLUGIN_ROOT}/scripts/teams.mjs"` alone to see the parts |
 
 Every member has a `gender` (`female`, `male` or `neutral`) and a `look`, the parts their avatar is drawn from. The look is made once, when the member is saved, and stays the same after that. When you create a team, give everyone a gender that matches their character. When the person wants another face, change it with `look`, and don't edit the file by hand.
 
@@ -37,4 +37,4 @@ When you answer:
 - `running` can also be a run that stopped without being closed.
 - Posting a lot is not the same as doing well.
 
-To put a team to work, use `/start-forum`. Change or delete a team only when the person asks.
+To put a team to work, use `/dystopian-team:start-forum`. Change or delete a team only when the person asks.

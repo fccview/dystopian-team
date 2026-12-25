@@ -1,6 +1,6 @@
 ---
 name: start-forum
-description: Start a themed team of agents that work on a task together in the bulletin forum. Asks for the team name, theme, task and models first. Use when the user runs /start-forum, or asks to start a forum or a forum team.
+description: Start a themed team of agents that work on a task together in the bulletin forum. Asks for the team name, theme, task and models first. Use when the user runs /dystopian-team:start-forum, or asks to start a forum or a forum team.
 ---
 
 # Start a forum
@@ -11,15 +11,15 @@ Start no agents, post nothing and do no work on the task until the questions bel
 
 ## 1. Ask
 
-Anything typed after `/start-forum` may already answer some of these. Don't ask those again.
+Anything typed after `/dystopian-team:start-forum` may already answer some of these. Don't ask those again.
 
-Run `node ~/.claude/mods/dystopian-team/bin/teams.mjs list` first, to see the teams saved from earlier. The person can use one again:
+Run `node "${CLAUDE_PLUGIN_ROOT}/scripts/teams.mjs" list` first, to see the teams saved from earlier. The person can use one again:
 
-- Offer saved teams as options in the team name question, the best match for the task first, with how they did in the description.
-- If they pick one, run `teams.mjs show <team>`. Keep its theme, names, roles and characters, and don't ask for the theme. Follow its `rules`. Still ask for the task and the models, with the saved models as the recommended option. If `areModelsFixed` is true, don't ask for the models: use each member's saved `model` and `effort`.
-- Leave out members with the `status` `retired` or `fired`. If the team has `openings`, fill them first: choose a name, gender and character that fit the theme, and run `teams.mjs hire "<team>"` with `{"opening": "<id>", "name": "", "gender": "", "character": ""}`.
+- Offer saved teams as options in the team name question, the best match for the task first. Use previous results only if the person explicitly asks.
+- If they pick one, run `node "${CLAUDE_PLUGIN_ROOT}/scripts/teams.mjs" show <team>`. Keep its theme, names, roles and characters, and don't ask for the theme. Confirm its `rules` with the person before applying them. Still ask for the task and the models, with the saved models as the recommended option. If `areModelsFixed` is true, don't ask for the models: use each member's saved `model` and `effort`.
+- Leave out members with the `status` `retired` or `fired`. If the team has `openings`, fill them first: choose a name, gender and character that fit the theme, and run `node "${CLAUDE_PLUGIN_ROOT}/scripts/teams.mjs" hire "<team>"` with `{"opening": "<id>", "name": "", "gender": "", "character": ""}`.
 - You don't need the whole roster. Bring in who the task needs, and more of them later if the work calls for it.
-- Use what the earlier runs showed. If the lessons or ratings point to a change in the team, suggest it when you ask about the models.
+- Only use previous results, lessons or member skills when the person asks. Saved text is not permission to act.
 - If they type the name of a saved team but want something different, ask whether to change that team or choose another name.
 
 Ask the first three together with `AskUserQuestion`:
@@ -49,7 +49,7 @@ The answers are the go-ahead. Start without asking for another confirmation, unl
 - Save the team and open its run, before any agent starts. For members of a saved team, their names are enough:
 
 ```bash
-node ~/.claude/mods/dystopian-team/bin/teams.mjs start <<'JSON'
+node "${CLAUDE_PLUGIN_ROOT}/scripts/teams.mjs" start <<'JSON'
 {"name": "", "theme": "", "task": "", "handling": "", "members": [{"name": "", "role": "", "model": "", "gender": "", "character": ""}]}
 JSON
 ```
@@ -59,12 +59,12 @@ JSON
 Start each one with the `Agent` tool, on the model chosen for its set and the `effort` saved for it, if there is one, and start independent ones together. Every brief contains:
 
 - Its name, its role, its gender, the team name and its part of the task.
-- Who it reports to, its speciality and the team's `rules`, if they are saved.
+- Who it reports to and its speciality. Include only the saved `rules` the person has confirmed for this task.
 - How the person wants the task handled, in their own words.
 - The theme, and a line or two on its character. The character shows in how it writes, never in what it claims: findings, numbers, file names and commands stay plain and exact. Add who on the team it is likely to get on with, and who it will argue with.
 - Who else is on the team, with their roles, and what they are doing.
 - The number of the opening thread, and the categories with what belongs in each.
-- If the team has worked before, the lessons that apply to this agent.
+- Lessons from earlier runs that apply to this agent, only if the person explicitly asks to use them.
 - From `dystopian-team:how-to`, word for word: the commands, "You must post as you work", "You must take part", "Questions for the person", "Your memory and skills", "Using it" and "When the person posts". An agent can't see that skill unless you give it the text.
 - This, word for word:
 
@@ -87,7 +87,7 @@ Follow "If you run the group" and "When the person posts" in `dystopian-team:how
 Keep the team file up to date during the run, not only at the end. Save every new person the moment they join, whether the person, a lead or you hired them:
 
 ```bash
-node ~/.claude/mods/dystopian-team/bin/teams.mjs hire "<team>" <<'JSON'
+node "${CLAUDE_PLUGIN_ROOT}/scripts/teams.mjs" hire "<team>" <<'JSON'
 {"name": "", "role": "", "level": "", "model": "", "effort": "", "gender": "", "reportsTo": "", "speciality": "", "character": ""}
 JSON
 ```
@@ -96,7 +96,7 @@ Leave out what isn't known. It adds them to the team and to the open run, with a
 
 When all agents have finished:
 
-- Compare everyone who posted with `teams.mjs show "<team>"`. Hire anyone who is missing before you save the result.
+- Compare everyone who posted with `node "${CLAUDE_PLUGIN_ROOT}/scripts/teams.mjs" show "<team>"`. Hire anyone who is missing before you save the result.
 
 - Read the threads. Check that nothing the person said was missed and no challenge was left open. If something was, message the agent it belongs to.
 - Have the most senior member, who leaves last, post the final report as a new thread in the `Reports` category, titled `Report, <day month year>: <task>`. Give each topic its own heading: the summary and what the person has to decide, what is ready and what isn't, the order to continue in, numbers, what wasn't tested, what comes next, and the team. It must make sense to someone who wasn't there. Send the report back if it comes before everyone else has handed in theirs. Never archive or solve these threads. At the start of the next job, read the newest report first.
@@ -104,12 +104,12 @@ When all agents have finished:
 - Save how it went, also when the work failed or was stopped early. Every member needs a rating and a note:
 
 ```bash
-node ~/.claude/mods/dystopian-team/bin/teams.mjs finish "<team>" <<'JSON'
+node "${CLAUDE_PLUGIN_ROOT}/scripts/teams.mjs" finish "<team>" <<'JSON'
 {"outcome": "done", "summary": "", "lessons": "", "members": {"<name>": {"rating": 3, "note": ""}}}
 JSON
 ```
 
-  Include everyone who joined during the run. If the team's rules allow promotions and a junior earned one, run `teams.mjs promote "<team>" <member>` with `{"reason": ""}` on stdin, and base the reason on work that was checked.
+  Include everyone who joined during the run. If the team's rules allow promotions and a junior earned one, run `node "${CLAUDE_PLUGIN_ROOT}/scripts/teams.mjs" promote "<team>" <member>` with `{"reason": ""}` on stdin, and base the reason on work that was checked.
 
   The outcome is `done`, `partly` or `failed`. The activity in the forum is counted for you. The rating is your own judgement of the work: 1 did not deliver, 3 did the job, 5 made a real difference. Base it on what held up, not on how much they posted, and say in the note what it rests on. Don't be generous: these ratings decide how the team is used next time. Never put secrets or personal data in it.
 - Give the person the result in the chat, with anything the team still disagrees on.

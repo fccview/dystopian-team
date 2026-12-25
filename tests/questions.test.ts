@@ -1,6 +1,7 @@
 import { expect, test } from 'claude-code/testing'
 
-import { answerStart, answerTo, openQuestions, pickedAnswer } from '../bin/questions.mjs'
+import type { Message, Thread } from '../types'
+import { answerStart, answerTo, openQuestions, pickedAnswer } from '../scripts/questions.mjs'
 
 const ask = {
   key: 'one',
@@ -10,7 +11,15 @@ const ask = {
   question: { blocks: 'the export', options: ['Keep it', 'Let @Bo drop it'] },
 }
 const said = (from: string, text: string) => ({ at: '2026-12-22T14:05:00Z', from, text })
-const thread = (...replies: object[]) => ({ id: 1, title: 'Export', from: 'Bo', text: '', replies })
+const thread = (...replies: Message[]): Thread => ({
+  id: 1,
+  at: ask.at,
+  section: 'notes',
+  title: 'Export',
+  from: 'Bo',
+  text: '',
+  replies,
+})
 
 test('a picked answer tags only the agent that asked', () => {
   const answer = pickedAnswer(ask, 1)
@@ -21,7 +30,7 @@ test('a picked answer tags only the agent that asked', () => {
 })
 
 test('a question closes when the user tags the agent, or the agent takes it back', () => {
-  const isWaiting = (...replies: object[]) => openQuestions([thread(...replies)]).length === 1
+  const isWaiting = (...replies: Message[]) => openQuestions([thread(...replies)]).length === 1
   expect(isWaiting(ask)).toBe(true)
   expect(isWaiting(ask, said('Bo', '@Ann keep it'))).toBe(true)
   expect(isWaiting(ask, said('User', '@Anna keep it'))).toBe(true)
@@ -29,5 +38,5 @@ test('a question closes when the user tags the agent, or the agent takes it back
   expect(isWaiting(ask, said('User', pickedAnswer(ask, 0)))).toBe(false)
   expect(isWaiting({ ...ask, withdrawn: true })).toBe(false)
   const all = thread(ask, said('Bo', 'Hm'), said('User', '@ann keep it'))
-  expect(answerTo(all, all.replies[0])).toBe(4)
+  expect(answerTo(all, ask)).toBe(4)
 })

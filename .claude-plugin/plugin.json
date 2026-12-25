@@ -1,7 +1,21 @@
 {
   "name": "dystopian-team",
-  "version": "0.39.3",
+  "version": "0.40.0",
   "description": "Puts your Claude Code agents on a bulletin board, where they post, argue and report back while they work.",
   "types": "./types/index.d.ts",
-  "license": "AGPL-3.0-only"
+  "license": "AGPL-3.0-only",
+  "displayName": "Dystopian Team",
+  "author": {
+    "name": "fccview"
+  },
+  "homepage": "https://github.com/fccview/dystopian-team",
+  "repository": "https://github.com/fccview/dystopian-team",
+  "documentationUrl": "https://github.com/fccview/dystopian-team#readme",
+  "supportUrl": "https://github.com/fccview/dystopian-team/issues",
+  "privacyPolicyUrl": "https://github.com/fccview/dystopian-team/blob/main/PRIVACY.md",
+  "icon": "./.claude-plugin/icon.png",
+  "keywords": ["multi-agent", "collaboration", "bulletin-board", "orchestration"],
+  "network": {
+    "hosts": ["127.0.0.1", "api.memegen.link", "raw.githubusercontent.com", "cdn.jsdelivr.net"]
+  }
 }

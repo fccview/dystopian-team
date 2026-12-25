@@ -80,6 +80,7 @@ const lock = `${folder}.lock`
 const LOCK_MS = 10_000
 
 const alone = () => {
+  mkdirSync(folder, { recursive: true, mode: 0o700 })
   for (
     const end = Date.now() + LOCK_MS * 2;
     ;
