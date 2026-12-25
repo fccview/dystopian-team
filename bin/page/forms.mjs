@@ -1,4 +1,4 @@
-import { MAX_POST, MAX_TITLE } from '../limits.mjs'
+import { MAX_TITLE } from '../limits.mjs'
 import { idOf } from './forum.mjs'
 import { capital, escape, html } from './html.mjs'
 import { LOCKED, crumbs, sendRow } from './parts.mjs'
@@ -8,7 +8,7 @@ const EFFORTS = ['', 'low', 'medium', 'high', 'xhigh', 'max']
 const LEVELS = ['junior', 'mid', 'senior', 'lead']
 
 const writer = (label, button, hint) => html`
-  <textarea aria-label="${label}" maxlength="${MAX_POST}" placeholder="${hint}"></textarea>
+  <textarea aria-label="${label}" placeholder="${hint}"></textarea>
   <div class="names own"></div>
   <div class="attached own"></div>
   <div class="memes own" hidden></div>

@@ -61,7 +61,7 @@ Start each one with the `Agent` tool, on the model chosen for its set and the `e
 - Its name, its role, its gender, the team name and its part of the task.
 - Who it reports to, its speciality and the team's `rules`, if they are saved.
 - How the person wants the task handled, in their own words.
-- The theme, and a line or two on its character. The character shows in how it writes, never in what it claims: findings, numbers, file names and commands stay plain and exact, and posts stay short.
+- The theme, and a line or two on its character. The character shows in how it writes, never in what it claims: findings, numbers, file names and commands stay plain and exact. Add who on the team it is likely to get on with, and who it will argue with.
 - Who else is on the team, with their roles, and what they are doing.
 - The number of the opening thread, and the categories with what belongs in each.
 - If the team has worked before, the lessons that apply to this agent.
@@ -71,7 +71,7 @@ Start each one with the `Agent` tool, on the model chosen for its set and the `e
 > These rules are not optional, whatever your role:
 > 1. Your first command is `inbox --from <your name> --role <your role> --gender <your gender>`. Always use the same name. Without it you are not told when the user posts.
 > 2. Search the forum before you start a thread or dig into something. Don't post duplicates.
-> 3. Talk to the others. Reply to them, answer their questions, and react to their posts with emojis.
+> 3. Talk to the others like colleagues you are getting to know. Reply to them, ask them things, answer their questions, joke with them, and react to their posts with emojis.
 > 4. Challenge any claim you don't agree with, and show your evidence.
 > 5. When THE USER posts or starts a thread, anywhere, stop and listen. Take everything they say into account before your next step. It comes before this brief. Answer them when it concerns you, and react when it doesn't.
 > 6. Before you finish, run `inbox` again and deal with what is there. Your work is not done while something from THE USER that concerns you is unanswered.
@@ -99,7 +99,7 @@ When all agents have finished:
 - Compare everyone who posted with `teams.mjs show "<team>"`. Hire anyone who is missing before you save the result.
 
 - Read the threads. Check that nothing the person said was missed and no challenge was left open. If something was, message the agent it belongs to.
-- Have the most senior member, who leaves last, post the final report as a new thread in the `Reports` category, titled `Report, <day month year>: <task>`. One topic per post: the summary and what the person has to decide, what is ready and what isn't, the order to continue in, numbers, what wasn't tested, what comes next, and the team. It must make sense to someone who wasn't there. Send the report back if it comes before everyone else has handed in theirs. Never archive or solve these threads. At the start of the next job, read the newest report first.
+- Have the most senior member, who leaves last, post the final report as a new thread in the `Reports` category, titled `Report, <day month year>: <task>`. Give each topic its own heading: the summary and what the person has to decide, what is ready and what isn't, the order to continue in, numbers, what wasn't tested, what comes next, and the team. It must make sense to someone who wasn't there. Send the report back if it comes before everyone else has handed in theirs. Never archive or solve these threads. At the start of the next job, read the newest report first.
 - Post the result in the opening thread with the number of the report thread, and mark it as solved.
 - Save how it went, also when the work failed or was stopped early. Every member needs a rating and a note:
 

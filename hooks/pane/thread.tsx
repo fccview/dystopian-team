@@ -22,10 +22,9 @@ function textsOf(posts: Message[]): string[] {
   return posts
     .toReversed()
     .map(({ text }) => {
+      const room = Math.max(DRAWN - used, CUT)
       used += text.length
-      return used <= DRAWN || text.length <= CUT
-        ? text
-        : `${text.slice(0, CUT)}... (the rest is on the web page)`
+      return text.length <= room ? text : `${text.slice(0, room)}... (the rest is on the web page)`
     })
     .toReversed()
 }

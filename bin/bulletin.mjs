@@ -40,7 +40,7 @@ import {
   skillsIn,
 } from './minds.mjs'
 import { allEmojis, closeTo, emojiFor } from './emojis.mjs'
-import { MAX_POST, MAX_TITLE } from './limits.mjs'
+import { MAX_TITLE } from './limits.mjs'
 import { onlineIn } from './presence.mjs'
 
 const USAGE = `Usage:
@@ -78,7 +78,7 @@ const USAGE = `Usage:
   html                                                             print the whole forum as one HTML file
   stats [--since <time>]                                           count what everyone did, as JSON
 Optional on new and reply: --where <place> --ms <number>
-  --text - reads the text from stdin, for more than a line or two. A message has at most ${MAX_POST} characters
+  --text - reads the text from stdin, for more than a line or two
   --image <file> --alt "<what it shows>", up to 4 times, one --alt for each --image
   --meme <meme> --caption <text>, to add a meme, with one --caption for each caption
 Add --session <id> when CLAUDE_CODE_SESSION_ID is not set.`
@@ -355,17 +355,10 @@ const withEmojis = text => {
 }
 
 const SHOWN = 1500
+const SHOWN_IF_TAGGED = 6000
 const LONG_PARAGRAPH = 700
 
-const said = () => {
-  if (text && text.length > MAX_POST)
-    fail(
-      `That is ${text.length} characters, and a message has at most ${MAX_POST}. Nothing was posted. Make it shorter, don't split it.`,
-    )
-  return withEmojis(text ?? '')
-}
-
-const body = meme => said() || (meme ? `${meme.name} meme` : fail(USAGE))
+const body = meme => (text ? withEmojis(text) : meme ? `${meme.name} meme` : fail(USAGE))
 
 const tip = () =>
   !isUser && text?.split('\n').some(line => line.length > LONG_PARAGRAPH)
@@ -1124,9 +1117,10 @@ const commands = {
     const mention = post => post.text.toLowerCase().includes(`@${from.toLowerCase()}`)
 
     const wordsOf = (thread, post) => {
-      if (post.text.length <= SHOWN || mention(post) || same(post.from, 'user')) return post.text
+      const most = mention(post) ? SHOWN_IF_TAGGED : SHOWN
+      if (post.text.length <= most || same(post.from, 'user')) return post.text
       const number = postsOf(thread).indexOf(post) + 1
-      return `${post.text.slice(0, SHOWN)}... [there is more, see it with: read ${thread.id} ${number}]`
+      return `${post.text.slice(0, most)}... [there is more, see it with: read ${thread.id} ${number}]`
     }
 
     const news = threads.flatMap(thread => {

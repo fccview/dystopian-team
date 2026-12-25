@@ -22,6 +22,7 @@ import { refresh } from './board'
 const CATCH_UP_MS = 20 * 60_000
 const FROM_OTHERS = 5
 const SHOWN = 1500
+const SHOWN_IF_TAGGED = 6000
 const SIGNED = /--from[= ]+(?:"([^"]+)"|'([^']+)'|([^\s"'`;|&()<>]+))/
 
 const ADVICE_FOR_MAIN =
@@ -76,9 +77,10 @@ async function signIn($: EngineInterface, loop: string, claimed: string): Promis
 
 function wordsFor(name: string, { thread, post }: Place, isPerson: IsPerson): string {
   const { text } = post
-  if (text.length <= SHOWN || isPerson(post) || isNamed(text, name)) return text
+  const most = isNamed(text, name) ? SHOWN_IF_TAGGED : SHOWN
+  if (text.length <= most || isPerson(post)) return text
   const number = messagesOf(thread).indexOf(post) + 1
-  return `${cut(text, SHOWN)}... [there is more, see it with: read ${thread.id} ${number}]`
+  return `${cut(text, most)}... [there is more, see it with: read ${thread.id} ${number}]`
 }
 
 function lineOf(name: string, place: Place, isPerson: IsPerson, roles: Record<string, string>) {
