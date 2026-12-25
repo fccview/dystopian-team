@@ -677,7 +677,7 @@ const withMeme = async (id, send) => {
     await drawMeme(memeFolder, chosen, captions, drawn).catch(reasonOf)
     image.push(drawn)
     alt.push(`${chosen.name} meme: ${captions.filter(Boolean).join(' / ')}`)
-    return send(chosen)
+    return await send(chosen)
   } finally {
     rmSync(drawn, { force: true })
   }
