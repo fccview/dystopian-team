@@ -54,7 +54,7 @@ async function threadsFor($: EngineInterface, text: string): Promise<Member[] | 
   return found.slice(0, SHOWN).map(({ id, title }) => ({
     name: `#${id}`,
     role: title.slice(0, 60),
-    insert: `thread #${id} `,
+    insert: `#${id} `,
   }))
 }
 

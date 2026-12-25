@@ -78,3 +78,16 @@ test('puts the icon on a link, and leaves unknown sites alone', () => {
   expect(isPlain('<svg fill="#111"></svg>')).toBe(true)
   expect(isPlain('<svg fill="#fc6d26"></svg>')).toBe(false)
 })
+
+test('links a thread by its number and shows its title', () => {
+  const byId = new Map([[12, { title: 'Search is <slow>' }]])
+  const parts = textParts({ everyone: [], byId, tagged: () => '' })
+  const link =
+    '<a class="site to-thread" href="#thread-12" title="Search is &lt;slow&gt;">#12: Search is &lt;slow&gt;</a>'
+  expect(parts.inline('It stands in #12.')).toBe(`It stands in ${link}.`)
+  expect(parts.inline('(#12, thread 12)')).toBe(`(${link}, thread ${link})`)
+  byId.set(7, { title: 'Back to work: the backlog, starting now' })
+  expect(parts.inline('#7')).toContain('>#7: Back to work: the...</a>')
+  const plain = 'PR #12, issue #12, tool#12, #13, #12ab34, thread 13'
+  expect(parts.inline(plain)).toBe(plain)
+})

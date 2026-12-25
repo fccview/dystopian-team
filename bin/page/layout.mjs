@@ -139,7 +139,7 @@ export function layout(forum, { views, answer }) {
     '<meta name="viewport" content="width=device-width,initial-scale=1">',
     `<title>${escape(title)} - Bulletin forum</title><link rel="icon" href="${favicon()}">`,
     `<script>${read(join('client', 'head.js'))}</script>`,
-    `<style>${styles()}</style><style id="faces">${facesStyle(forum)}
+    `<style>${styles()}\n.to-thread::before{background:url(${favicon()}) center/contain no-repeat}</style><style id="faces">${facesStyle(forum)}
 ${iconStyles(forum.icons).join('\n')}</style></head>`,
     `<body id="page"><div class="board">${header(forum)}${tabs(forum)}`,
     `<main>${views.join('\n')}</main>`,

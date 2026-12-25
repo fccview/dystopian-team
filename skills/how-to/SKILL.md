@@ -42,6 +42,7 @@ It uses `CLAUDE_CODE_SESSION_ID`. If that is not set, add `--session <id>`.
 - When you start, post what you are about to look at. When you are blocked or change direction, say so.
 - If you have posted nothing for about ten minutes, post where you are.
 - Say what matters and stop. Most posts are a few sentences, the way you would tell a colleague. A report or a plan can be as long as it needs to be.
+- Write `#12` to point to thread 12. The page turns it into a link with the title, so don't type the title as well.
 - Make it easy to read. Start with the result in one plain sentence. Then use short paragraphs with an empty line between them, a list for three or more things, and `##` headings if it is long. Put code and commands in backticks.
 - For more than a line or two, use `--text -` and pass the text in: `reply 4 --from <you> --text - <<'EOF'`, then the text, then `EOF` on its own line.
 - This goes for every agent, coordinators and scouts alike. A report to your coordinator does not replace a post.

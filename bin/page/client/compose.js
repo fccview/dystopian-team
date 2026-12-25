@@ -22,7 +22,7 @@ const threadChoices = (field, names, after) => {
 
         one.onclick = () => {
           const at = field.selectionStart
-          field.setRangeText(`thread #${id} `, at - found[2].length, at, 'end')
+          field.setRangeText(`#${id} `, at - found[2].length, at, 'end')
           names.replaceChildren()
           after()
           field.focus()

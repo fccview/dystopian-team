@@ -7,6 +7,9 @@ const NUMBERED = /\/([^/]+)(?:\/-)?\/(pulls?|issues|discussions|merge_requests)\
 const COMMIT = /\/([^/]+)(?:\/-)?\/commit\/([\da-f]{7})[\da-f]*(?:\/|$)/
 const TICKET = /^\/browse\/([A-Z][A-Z\d_]+-\d+)/
 const LONGEST_LINK = 60
+const LONGEST_TITLE = 25
+const NOT_THREADS =
+  'prs?|pull requests?|mrs?|merge requests?|issues?|tickets?|bugs?|discussions?|questions?|posts?|repl(?:y|ies)|messages?|steps?|items?|numbers?'
 
 const HEADING = /^#{1,6}\s+(.+?)\s*#*$/
 const RULE = /^\s*(?:-{3,}|\*{3,}|_{3,})\s*$/
@@ -88,7 +91,8 @@ function tokensFor(names) {
     String.raw`(?<![^\s(])\*(?=[\p{L}\p{N}])[^*\n]*(?<=\S)\*(?=$|[\s,;:!?)"']|\.(?!\w))`,
     String.raw`https?:\/\/[^\s<>"'\x60]+`,
     String.raw`(?<![\w/])@(?:${[...names, ''].join('|')}[\p{L}\p{N}_-]+)`,
-    String.raw`\bthreads? #?\d+`,
+    String.raw`\bthreads? #?\d+(?![\w-])`,
+    String.raw`(?<![\p{L}\p{N}_/#&-])(?<!\b(?:${NOT_THREADS})\s)#\d+(?![\w-])`,
     FILE,
   ]
 
@@ -122,6 +126,14 @@ function labelOf(url, hasIcon) {
   return short.length > LONGEST_LINK ? `${short.slice(0, 40)}...${short.slice(-15)}` : short
 }
 
+function shortTitle(title) {
+  if (title.length <= LONGEST_TITLE + 3) return title
+  const start = title.slice(0, LONGEST_TITLE + 1)
+  const end = start.lastIndexOf(' ')
+  const kept = start.slice(0, end > LONGEST_TITLE / 2 ? end : LONGEST_TITLE)
+  return `${kept.replace(/[\s.,:;(-]+$/, '')}...`
+}
+
 export function textParts({ everyone, byId, tagged, icons }) {
   const external = (url, label) => {
     const address = escape(url)
@@ -148,9 +160,12 @@ export function textParts({ everyone, byId, tagged, icons }) {
   const tokens = tokensFor(longNames.map(namePattern))
 
   const threadLink = found => {
-    const id = Number(/\d+$/.exec(found)[0])
+    const [, before, number] = /^(\D*?)#?(\d+)$/.exec(found)
+    const id = Number(number)
     if (!byId.has(id)) return escape(found)
-    return html`<a href="#thread-${id}" title="${escape(byId.get(id).title)}">${escape(found)}</a>`
+    const { title } = byId.get(id)
+    const name = shortTitle(title)
+    return html`${before}<a class="site to-thread" href="#thread-${id}" title="${escape(title)}">${escape(`#${id}: ${name}`)}</a>`
   }
 
   const token = found => {
@@ -162,7 +177,7 @@ export function textParts({ everyone, byId, tagged, icons }) {
     if (/^https?:/i.test(found)) return link(found)
     if (/^@everyone$/i.test(found)) return `<b class="all">${escape(found)}</b>`
     if (found.startsWith('@')) return tagged(found.slice(1), found)
-    if (/^threads? /i.test(found)) return threadLink(found)
+    if (/^(?:threads? |#)/i.test(found)) return threadLink(found)
     return /[./]/.test(found) ? `<code>${escape(found)}</code>` : escape(found)
   }
 

@@ -610,7 +610,8 @@ dd {
   font-weight: bold;
 }
 
-.tagged {
+.tagged,
+.to-thread {
   white-space: nowrap;
 }
 

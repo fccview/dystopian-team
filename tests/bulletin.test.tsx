@@ -887,7 +887,7 @@ test('shows threads, opens one and tells its author about a reply', async ($, on
   const filled = (await ui.findAll({ type: 'Input' })).find(one =>
     String(one.key).startsWith('shout-new-'),
   )
-  expect(filled?.props.value).toBe('See thread #1 ')
+  expect(filled?.props.value).toBe('See #1 ')
   await ui.input({ key: String(filled?.key), text: 'From the box' })
   for (let tries = 0; tries < 20 && !prompts.at(-1)?.includes('to everyone: From the box'); tries++)
     await clock.advance(1_600)
