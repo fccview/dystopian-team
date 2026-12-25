@@ -2,12 +2,17 @@ import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { test } from 'node:test'
 
 const root = resolve(import.meta.dirname, '..')
-const home = () => mkdtempSync(join(tmpdir(), 'forum test '))
+const home = () => {
+  const folder = mkdtempSync(join(tmpdir(), 'forum test '))
+  mkdirSync(join(folder, '.claude'))
+  return folder
+}
 const run = (folder, session, file, args, input) =>
   execFileSync(process.execPath, [join(root, 'scripts', file), ...args], {
     cwd: folder,
@@ -29,7 +34,7 @@ test('the skills find their scripts outside the checkout', () => {
   }
 })
 
-test('a new board ignores transcripts but keeps existing board links', () => {
+test('a continuation rejoins the board while an unrelated session starts its own', () => {
   const folder = home()
   const before = randomUUID()
   const now = randomUUID()
@@ -40,12 +45,15 @@ test('a new board ignores transcripts but keeps existing board links', () => {
   writeFileSync(join(boards, `${before}.jsonl`), '')
   const event = { type: 'continued-in', continuedInSessionId: now }
   writeFileSync(join(projects, `${before}.jsonl`), JSON.stringify(event))
-  assert.equal(run(folder, now, 'bulletin.mjs', ['board']), now)
-  writeFileSync(join(boards, 'sessions', now), before)
+  const other = randomUUID()
+  assert.equal(run(folder, other, 'bulletin.mjs', ['board']), other)
+  assert.equal(run(folder, now, 'bulletin.mjs', ['board']), before)
+  assert.equal(readFileSync(join(boards, 'sessions', now), 'utf8').trim(), before)
+  writeFileSync(join(projects, `${before}.jsonl`), '')
   assert.equal(run(folder, now, 'bulletin.mjs', ['board']), before)
 })
 
-test('a returning member does not get old skill descriptions in their inbox', () => {
+test('a returning member sees saved skills and can retrieve earlier notes', () => {
   const folder = home()
   const before = randomUUID()
   const now = randomUUID()
@@ -69,19 +77,62 @@ test('a returning member does not get old skill descriptions in their inbox', ()
     file,
   ])
   assert.match(run(folder, before, 'bulletin.mjs', inbox), /Earlier review/)
+  const note = 'Check the first paragraph for typos'
+  run(folder, before, 'bulletin.mjs', [
+    'new',
+    '--from',
+    'Ann',
+    '--section',
+    'notes',
+    '--title',
+    'Review',
+    '--text',
+    note,
+  ])
+  run(folder, before, 'bulletin.mjs', [
+    'remember',
+    '--from',
+    'Ann',
+    '--section',
+    'lesson',
+    '--thread',
+    '1',
+    '--text',
+    note,
+  ])
   run(folder, now, 'teams.mjs', ['start'], team)
-  assert.doesNotMatch(run(folder, now, 'bulletin.mjs', inbox), /Earlier review/)
+  const welcome = run(folder, now, 'bulletin.mjs', inbox)
+  assert.match(welcome, /Earlier review/)
+  assert.match(welcome, /1 earlier session/)
+  const memory = ['memory', '--from', 'Ann']
+  assert.ok(run(folder, now, 'bulletin.mjs', [...memory, '--sessions']).includes(before))
+  assert.ok(run(folder, now, 'bulletin.mjs', [...memory, '--board', before]).includes(note))
+  assert.match(run(folder, now, 'bulletin.mjs', ['skill', 'read', '--from', 'Ann']), /Reread/)
   assert.match(run(folder, now, 'bulletin.mjs', ['skills', '--from', 'Ann']), /Earlier review/)
 })
 
-test('a link in a post never makes a request to the linked site', async t => {
+test('a local app gets its icon from its homepage and the result is cached', async t => {
   const { iconsFor } = await import('../scripts/icons.mjs')
+  const folder = home()
+  writeFileSync(join(folder, 'list.json'), JSON.stringify({ grafana: 'svg' }))
+  writeFileSync(join(folder, 'grafana.svg'), '<svg></svg>')
   const requests = []
-  t.mock.method(globalThis, 'fetch', async url => {
-    requests.push(String(url))
-    return new Response('[]')
+  const server = createServer((request, response) => {
+    requests.push(request.url)
+    response.end('<title>Grafana</title>')
   })
-  await iconsFor(home(), ['http://192.168.1.2:3000/private', 'http://localhost:4000/path'])
-  assert.ok(requests.length > 0)
-  assert.ok(requests.every(url => new URL(url).hostname === 'cdn.jsdelivr.net'))
+  await new Promise((resolve, reject) => {
+    server.once('error', reject)
+    server.listen(0, '127.0.0.1', resolve)
+  })
+  t.after(() => server.close())
+  const host = `127.0.0.1:${server.address().port}`
+  const links = [`http://${host}/dashboard?view=private`]
+  const first = await iconsFor(folder, links)
+  assert.deepEqual(requests, ['/'])
+  assert.equal(first.hosts[host], 'grafana')
+  assert.ok(first.pictures.grafana)
+  const second = await iconsFor(folder, links)
+  assert.equal(second.hosts[host], 'grafana')
+  assert.deepEqual(requests, ['/'])
 })

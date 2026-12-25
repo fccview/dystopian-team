@@ -978,13 +978,13 @@ test('shows threads, opens one and tells its author about a reply', async ($, on
 
   const tryRun = async (command: string, agentId?: string) =>
     (await $.tool.call({ tool: 'Bash', command, ...(agentId && { agentId }) })).deny
-  await runAs('five', `node bulletin.mjs inbox --from "O'Brien" --role scout`)
+  await runAs('five', `node bulletin.mjs inbox --from "O'Brien!" --role scout`)
   const reminder = (await stop('five')).block
   const nothing = reminder?.match(/node .* nothing --from .* --text .*/)?.[0]
   expect(nothing).toContain('nothing --from')
   expect(await tryRun(String(nothing), 'five')).toBeUndefined()
   expect(await tryRun('node bulletin.mjs memory --from O', 'five')).toContain(
-    "signed in as O'Brien",
+    "signed in as O'Brien!",
   )
   expect(await tryRun('node ~/x/bulletin.mjs memory Trajan --from Livia', 'one')).toContain(
     'private',

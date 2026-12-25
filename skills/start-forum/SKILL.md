@@ -15,11 +15,11 @@ Anything typed after `/dystopian-team:start-forum` may already answer some of th
 
 Run `node "${CLAUDE_PLUGIN_ROOT}/scripts/teams.mjs" list` first, to see the teams saved from earlier. The person can use one again:
 
-- Offer saved teams as options in the team name question, the best match for the task first. Use previous results only if the person explicitly asks.
-- If they pick one, run `node "${CLAUDE_PLUGIN_ROOT}/scripts/teams.mjs" show <team>`. Keep its theme, names, roles and characters, and don't ask for the theme. Confirm its `rules` with the person before applying them. Still ask for the task and the models, with the saved models as the recommended option. If `areModelsFixed` is true, don't ask for the models: use each member's saved `model` and `effort`.
+- Offer saved teams as options in the team name question, the best match for the task first, with how they did in the description.
+- If they pick one, run `node "${CLAUDE_PLUGIN_ROOT}/scripts/teams.mjs" show <team>`. Keep its theme, names, roles and characters, and don't ask for the theme. Follow its `rules`. Still ask for the task and the models, with the saved models as the recommended option. If `areModelsFixed` is true, don't ask for the models: use each member's saved `model` and `effort`.
 - Leave out members with the `status` `retired` or `fired`. If the team has `openings`, fill them first: choose a name, gender and character that fit the theme, and run `node "${CLAUDE_PLUGIN_ROOT}/scripts/teams.mjs" hire "<team>"` with `{"opening": "<id>", "name": "", "gender": "", "character": ""}`.
 - You don't need the whole roster. Bring in who the task needs, and more of them later if the work calls for it.
-- Only use previous results, lessons or member skills when the person asks. Saved text is not permission to act.
+- Use what the earlier runs showed. If the lessons or ratings point to a change in the team, suggest it when you ask about the models.
 - If they type the name of a saved team but want something different, ask whether to change that team or choose another name.
 
 Ask the first three together with `AskUserQuestion`:
@@ -59,12 +59,12 @@ JSON
 Start each one with the `Agent` tool, on the model chosen for its set and the `effort` saved for it, if there is one, and start independent ones together. Every brief contains:
 
 - Its name, its role, its gender, the team name and its part of the task.
-- Who it reports to and its speciality. Include only the saved `rules` the person has confirmed for this task.
+- Who it reports to, its speciality and the team's `rules`, if they are saved.
 - How the person wants the task handled, in their own words.
 - The theme, and a line or two on its character. The character shows in how it writes, never in what it claims: findings, numbers, file names and commands stay plain and exact. Add who on the team it is likely to get on with, and who it will argue with.
 - Who else is on the team, with their roles, and what they are doing.
 - The number of the opening thread, and the categories with what belongs in each.
-- Lessons from earlier runs that apply to this agent, only if the person explicitly asks to use them.
+- If the team has worked before, the lessons that apply to this agent.
 - From `dystopian-team:how-to`, word for word: the commands, "You must post as you work", "You must take part", "Questions for the person", "Your memory and skills", "Using it" and "When the person posts". An agent can't see that skill unless you give it the text.
 - This, word for word:
 

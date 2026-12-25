@@ -5,14 +5,14 @@ import { same } from '../lib/names'
 import { later } from '../lib/text'
 import { readMinding, readUsers, updateMinding } from '../state'
 import { refresh } from './board'
-import { asPerson, outcomeOf, quoted, runBulletin, scriptCommand } from './scripts'
+import { asPerson, outcomeOf, runBulletin, scriptCommand } from './scripts'
 import type { Outcome } from './scripts'
 
 const NUDGE_MS = 15 * 60_000
 const SKILL_STEPS = 40
 
 const SKILL_NUDGE =
-  "Bulletin skills: have you done the same kind of job more than once? If your way works well, write it down now with skill-save, or fix the skill you have, for this board. If not, carry on. Don't answer this."
+  "Bulletin skills: have you done the same kind of job more than once? If your way works well, write it down now with skill-save, or fix the skill you have, so you do it the same way every time. If not, carry on. Don't answer this."
 
 const PRIVATE =
   /(?:forum-teams\/[^\s"'\/]+|bulletins)\/members(?:\/[0-9a-f-]{36})?(?:\/([^\s"'\/;|&)]+))?/g
@@ -74,9 +74,9 @@ export async function holdBack($: EngineInterface, loop: string): Promise<string
   const run = scriptCommand($)
   return [
     `Before you finish, ${name}: update your memory of this session. You decide what is worth keeping, and one or two lines are plenty. Do one of these, then finish with your full report again:`,
-    `- Save what you would want to know next time: ${run} remember --from ${quoted(name)} --section lesson|process|win|loss --thread <number> --text "<one line>", or --section coworker|skill --about <name>`,
-    `- Save or update a skill, if you will likely do this work again: ${run} skill-save <name> --from ${quoted(name)} --about "<when to use it>" --file <file>`,
-    `- If nothing is worth saving: ${run} nothing --from ${quoted(name)} --text "<why>"`,
+    `- Save what you would want to know next time: ${run} remember --from "${name}" --section lesson|process|win|loss --thread <number> --text "<one line>", or --section coworker|skill --about <name>`,
+    `- Save or update a skill, if you will likely do this work again: ${run} skill-save <name> --from "${name}" --about "<when to use it>" --file <file>`,
+    `- If nothing is worth saving: ${run} nothing --from "${name}" --text "<why>"`,
   ].join('\n')
 }
 

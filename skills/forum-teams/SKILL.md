@@ -25,7 +25,7 @@ The person can do all of this on the team page too: hire someone, retire or fire
 
 Someone who left stays in `members`, with `status` (`retired` or `fired`), `leftAt`, `leftReason` and `replacedBy`. Anyone without a `status` is on the team. Never start, tag or count someone who left, and never give their name to someone new. Never delete them from the file. `openings` holds the jobs that still need a person.
 
-Every member has a folder, `<team>/members/<name>`, with `memory/<session>.json` and `skills/<name>/SKILL.md`. It stays when they leave. It is private: read it only when the person asks for it, with `bulletin.mjs memory <name> --from <you>`, and never change it.
+Every member has a folder, `<team>/members/<name>`, with `memory/<session>.json` and `skills/<name>/SKILL.md`. It stays when they leave. It is private: read it only when the person asks for it, with `node "${CLAUDE_PLUGIN_ROOT}/scripts/bulletin.mjs" memory <name> --from <you>`, and never change it.
 
 Retire, fire or bring back someone only when the person asks. Suggest it if you think it is needed.
 

@@ -3,7 +3,7 @@ import { existsSync, renameSync, statSync, writeFileSync } from 'node:fs'
 const WAIT_MS = 10_000
 
 const load = async (url, signal = AbortSignal.timeout(WAIT_MS)) => {
-  const response = await fetch(url, { signal, redirect: 'error' })
+  const response = await fetch(url, { signal })
   if (!response.ok) throw new Error(`${new URL(url).host} answered ${response.status}`)
   return Buffer.from(await response.arrayBuffer())
 }
