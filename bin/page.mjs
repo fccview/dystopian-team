@@ -6,11 +6,12 @@ import { layout, searchResults } from './page/layout.mjs'
 import { memoryParts, memoryView, mindForm } from './page/memory.mjs'
 import { peopleParts } from './page/people.mjs'
 import { profileViews } from './page/profiles.mjs'
+import { questionParts } from './page/questions.mjs'
 import { membersView, teamParts, teamsView } from './page/teams.mjs'
 import { textParts } from './page/text.mjs'
 import { forumViews, placesIn, threadParts, topicViews } from './page/threads.mjs'
 
-const PARTS = [peopleParts, textParts, threadParts, teamParts, memoryParts]
+const PARTS = [peopleParts, textParts, questionParts, threadParts, teamParts, memoryParts]
 
 const liveViews = forum => [
   alertsView(forum),

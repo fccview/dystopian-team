@@ -1,5 +1,7 @@
 import type { EngineInterface } from 'claude-code'
 
+import type { Thread } from '../../types'
+import { openQuestions } from '../../bin/questions.mjs'
 import { live } from '../live'
 import { keptIn, momentsOf } from '../lib/moments'
 import { PANE } from '../lib/names'
@@ -9,6 +11,14 @@ import { boardPath, boardsFolder } from './files'
 import { runBulletin } from './scripts'
 
 let isReading = false
+
+function tellQuestions($: EngineInterface, threads: Thread[], isFirst: boolean): void {
+  const open = openQuestions(threads)
+  const fresh = open.filter(({ post }) => !live.asked.has(post.key ?? post.at))
+  live.asked = new Set(open.map(({ post }) => post.key ?? post.at))
+  if (isFirst) return
+  for (const { post } of fresh) $.ui.toast(`${post.from} has a question for you. Open /bulletin.`)
+}
 
 export async function join($: EngineInterface): Promise<void> {
   const session = await $.session.id()
@@ -41,6 +51,7 @@ export async function refresh($: EngineInterface): Promise<void> {
     await updateRoles($, () => Object.fromEntries(roles))
     await updateCategories($, () => categoriesOf(events))
     await updateThreads($, () => next)
+    tellQuestions($, next, isFirst)
     if (isFirst && next.length > 0) void $.ui.open({ id: PANE, title: PANE })
   } finally {
     isReading = false

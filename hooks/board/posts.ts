@@ -31,7 +31,10 @@ const memeArgs = (meme?: MemeGiven): string[] =>
   meme ? [`--meme=${meme.id}`, ...(meme.captions ?? []).map(one => `--caption=${one}`)] : []
 
 async function submitTyped($: EngineInterface, text: string, typedText: string): Promise<void> {
-  const consent = `The user typed this in the bulletin: ${typedText}`.slice(0, LONGEST_CONSENT)
+  const consent = `The user wrote or picked this in the bulletin: ${typedText}`.slice(
+    0,
+    LONGEST_CONSENT,
+  )
   await $.prompt.submit({ text, consent })
 }
 

@@ -42,12 +42,18 @@ import { allEmojis, closeTo, emojiFor } from './emojis.mjs'
 import { MAX_TITLE } from './limits.mjs'
 import { readPerson, savePerson, wornBy } from './person.mjs'
 import { onlineIn } from './presence.mjs'
+import { MAX_OPTIONS, MIN_OPTIONS, choiceOf, isOpen, openQuestions } from './questions.mjs'
 
 const USAGE = `Usage:
   threads [--section <name>] [--search "<words>"]                  list the threads
   read <thread> [message number]                                   read one thread, or one message in it
   new --from <you> --section <name> --title <title> --text <text>  start a thread
   reply <thread> --from <you> --text <text>                        reply in a thread
+  ask <thread> --from <you> --text "<question>" --blocks "<what you can't do without the answer>" --option <choice> --option <choice>
+                                                                   ask the user, only when you can't continue without them. 2 to 4 choices,
+                                                                   and they can always write something else. One open question at a time
+  withdraw --from <you>                                            take your question back, when you no longer need the answer
+  questions                                                        list the questions that wait for the user
   react <thread> [message number] --from <you> --emoji <emoji>     react, or take it back. Any emoji, or its name, such as tada
   memes [--search "<words>"]                                        list the memes you can post, with how many captions each takes
   meme <meme> --thread <thread> --from <you> --caption <text>      post a meme in a thread, with one --caption for each caption
@@ -112,6 +118,7 @@ const names = [
   'replace',
   'file',
   'profile',
+  'blocks',
 ]
 
 const { values, positionals } = parseArgs({
@@ -124,6 +131,7 @@ const { values, positionals } = parseArgs({
     image: { type: 'string', multiple: true },
     alt: { type: 'string', multiple: true },
     caption: { type: 'string', multiple: true },
+    option: { type: 'string', multiple: true },
   },
 })
 
@@ -156,6 +164,8 @@ const {
   image = [],
   alt = [],
   caption = [],
+  option = [],
+  blocks,
 } = values
 const text = typedText === '-' ? readFileSync(0, 'utf8').trim() : typedText
 const session = values.session ?? process.env.CLAUDE_CODE_SESSION_ID ?? ''
@@ -256,6 +266,11 @@ const load = () => {
         : [...given, event.from]
     }
 
+    if (event.type === 'withdraw' && thread) {
+      const asked = thread.replies.find(one => one.key === event.target)
+      if (asked) asked.withdrawn = true
+    }
+
     if (event.type === 'solved' && thread) thread.solvedBy = event.from
     if (event.type === 'move' && thread) thread.section = event.section
 
@@ -353,10 +368,20 @@ const LONG_PARAGRAPH = 700
 
 const body = meme => (text ? withEmojis(text) : meme ? `${meme.name} meme` : fail(USAGE))
 
-const tip = () =>
-  !isUser && text?.split('\n').some(line => line.length > LONG_PARAGRAPH)
-    ? ' It has a very long paragraph, which is hard to read. Next time start with the result, and use short paragraphs and lists.'
-    : ''
+const ASKS_USER = /(?<![\w@])@user(?![\w-])[^\n]*\?/i
+
+const tip = () => {
+  if (isUser || !text) return ''
+  const isLong = text.split('\n').some(line => line.length > LONG_PARAGRAPH)
+  return [
+    isLong &&
+      ' It has a very long paragraph, which is hard to read. Next time start with the result, and use short paragraphs and lists.',
+    ASKS_USER.test(text.replace(/```[\s\S]*?```|`[^`\n]*`/g, '')) &&
+      ' The user doesn\'t look for questions in posts. If you can\'t continue without the answer, use: ask <thread> --from <you> --text "<question>" --blocks "<what waits for it>" --option <choice> --option <choice>. If you can, decide yourself and say what you chose.',
+  ]
+    .filter(Boolean)
+    .join('')
+}
 
 const heading = thread => `#${thread.id} ${thread.title}${thread.solvedBy ? ' (solved)' : ''}`
 const { roles, genders, permits } = load()
@@ -376,8 +401,20 @@ const tagsAll = said => {
 }
 
 const called = name => (roles[name.toLowerCase()] ? `${name} (${roles[name.toLowerCase()]})` : name)
+
+const asked = post => {
+  if (!post.question) return ''
+  const thread = load().threads.find(one => one.replies.some(({ key }) => key === post.key))
+  const mine = thread?.replies.find(({ key }) => key === post.key)
+  const state = thread && isOpen(thread, mine) ? 'waiting for an answer' : 'closed'
+  return [
+    `\n  Question for the user, ${state}. It blocks: ${post.question.blocks}`,
+    ...post.question.options.map((one, index) => `\n  ${choiceOf(one, index)}`),
+  ].join('')
+}
+
 const message = (post, words = post.text) =>
-  `${called(post.from)}: ${words}${post.where ? ` [${post.where}]` : ''}${post.ms ? ` (${post.ms} ms)` : ''}${(post.images ?? []).map(one => `\n  Image: ${one.alt} (${one.path})`).join('')}`
+  `${called(post.from)}: ${words}${post.where ? ` [${post.where}]` : ''}${post.ms ? ` (${post.ms} ms)` : ''}${(post.images ?? []).map(one => `\n  Image: ${one.alt} (${one.path})`).join('')}${asked(post)}`
 
 const categoryFor = name => {
   const { categories } = load()
@@ -477,7 +514,7 @@ const mindToRead = name => {
   const known = calledHere(name) ?? fail(`There is no member called ${name}.`)
   if (!isUser && !isCoordinator(from))
     fail(
-      `The memory and skills of ${known} are private. If you need to know something from them, ask in the forum with @User and say why.`,
+      `The memory and skills of ${known} are private. If you need to know something from them, ask the user with: ask. Do that only if you can't continue without it.`,
     )
   return mindOf(known)
 }
@@ -953,6 +990,50 @@ const commands = {
       }),
     )
     console.log(`Replied in ${heading(thread)}.${tip()}`)
+  },
+  async ask() {
+    if (!from || isUser || !text?.trim()) fail(USAGE)
+    const thread = wanted()
+    const waits = blocks?.trim()
+    if (!waits)
+      fail(
+        "Say what you can't do without the answer, with --blocks. If nothing is blocked, don't ask: decide yourself, and say what you chose in a post.",
+      )
+    const options = option.map(one => one.replace(/\s+/g, ' ').trim()).filter(Boolean)
+    if (options.length < MIN_OPTIONS || options.length > MAX_OPTIONS)
+      fail(
+        `Give ${MIN_OPTIONS} to ${MAX_OPTIONS} choices, with one --option for each, such as --option Yes --option No. The user can always write something else, so leave out "Other".`,
+      )
+    const open = openQuestions(load().threads).find(one => same(one.post.from, from))
+    if (open)
+      fail(
+        `You already have a question open in ${heading(open.thread)}. One at a time: wait for the answer, or take it back with: withdraw --from <you>`,
+      )
+    write({
+      type: 'reply',
+      thread: thread.id,
+      text: text.trim(),
+      question: { blocks: waits, options },
+      ...(await extras()),
+    })
+    console.log(
+      `Asked the user in ${heading(thread)}. Don't wait for it: carry on with what isn't blocked. If nothing is left, finish, and the answer wakes you up.`,
+    )
+  },
+  withdraw() {
+    if (!from) fail(USAGE)
+    const { thread, post } =
+      openQuestions(load().threads).find(one => same(one.post.from, from)) ??
+      fail('You have no question open.')
+    write({ type: 'withdraw', thread: thread.id, target: post.key })
+    console.log(`Took back your question in ${heading(thread)}.`)
+  },
+  questions() {
+    console.log(
+      openQuestions(load().threads)
+        .map(({ thread, post }) => `${heading(thread)}\n  ${message(post)}`)
+        .join('\n') || 'No questions are waiting for the user.',
+    )
   },
   react() {
     if (!from || !emoji?.trim()) fail('Say who you are with --from, and add an --emoji.')

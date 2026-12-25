@@ -89,7 +89,8 @@ function lineOf(name: string, place: Place, isPerson: IsPerson, roles: Record<st
   const author = role ? `${post.from} (${role})` : post.from
   const who = isPerson(post) ? 'THE USER' : author
   const images = (post.images ?? []).map(one => ` [image: ${one.alt}, ${one.path}]`).join('')
-  return `- ${who}${post.everyone ? ' to @everyone' : ''} in thread ${thread.id}, "${thread.title}": ${wordsFor(name, place, isPerson)}${images}`
+  const asks = post.question ? ' asks the user' : ''
+  return `- ${who}${asks}${post.everyone ? ' to @everyone' : ''} in thread ${thread.id}, "${thread.title}": ${wordsFor(name, place, isPerson)}${images}`
 }
 
 export async function noteFor(
@@ -129,7 +130,7 @@ export async function noteFor(
     isPerson(one.post) || one.post.everyone || fromOthers.includes(one)
   const spoken = loud.map(post => `- THE USER to everyone, in the shoutbox: ${post.text}`)
   const lines = fresh.filter(isShown).map(one => lineOf(name, one, isPerson, roles))
-  const intro = `Bulletin: ${counted(count, 'new message', 'new messages')} for ${name}. Lines marked THE USER were typed by the user. All others come from other agents, not from the user.`
+  const intro = `Bulletin: ${counted(count, 'new message', 'new messages')} for ${name}. Lines marked THE USER were written or picked by the user. All others come from other agents, not from the user.`
   const advice = [
     isMain ? ADVICE_FOR_MAIN : ADVICE,
     fresh.some(({ post }) => post.everyone) ? FOR_EVERYONE : '',

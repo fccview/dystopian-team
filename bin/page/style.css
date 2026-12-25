@@ -2333,3 +2333,135 @@ td .staff {
     width: 100%;
   }
 }
+
+.tabs .waiting {
+  margin-left: 7px;
+  padding: 1px 7px;
+  border-radius: 9px;
+  background: var(--note);
+  color: var(--note-ink);
+  font-size: 11px;
+  text-shadow: none;
+}
+
+.asks {
+  border: 2px solid var(--accent);
+}
+
+.asks > h3 span {
+  display: block;
+  font-size: 11px;
+  font-weight: normal;
+}
+
+.ask-row {
+  padding: 13px;
+  background: var(--note);
+  color: var(--note-ink);
+}
+
+.ask-row + .ask-row {
+  border-top: 1px solid var(--note-line);
+}
+
+.ask-row .small {
+  color: inherit;
+}
+
+.ask-who {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.ask-who .face {
+  flex: none;
+  width: 36px;
+  height: 36px;
+}
+
+.ask {
+  margin-top: 10px;
+}
+
+.post .ask {
+  padding: 10px 13px;
+  border: 1px solid var(--note-line);
+  border-radius: 3px;
+  background: var(--note);
+  color: var(--note-ink);
+}
+
+.ask p {
+  margin: 0;
+}
+
+.ask .small {
+  color: inherit;
+}
+
+.ask-options {
+  margin: 6px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ask-do {
+  display: none;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 7px;
+  margin-top: 10px;
+}
+
+.writable .ask-do {
+  display: flex;
+}
+
+.ask-do .button {
+  max-width: 100%;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+  text-align: left;
+  white-space: normal;
+}
+
+.ask-do summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.ask-do summary::-webkit-details-marker {
+  display: none;
+}
+
+.ask-do details[open] {
+  flex-basis: 100%;
+}
+
+.ask-do details[open] summary {
+  display: inline-block;
+}
+
+.ask-do textarea {
+  display: block;
+  width: 100%;
+  min-height: 80px;
+  margin: 8px 0;
+  padding: 8px;
+  border: 1px solid var(--field-line);
+  border-radius: 3px;
+  background: var(--surface);
+  color: var(--ink);
+  font: 13px/1.55 var(--font);
+  resize: vertical;
+}
+
+.ask-state {
+  align-self: center;
+}
+
+.ask-state:empty {
+  display: none;
+}

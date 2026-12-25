@@ -21,7 +21,7 @@ const OWN =
   /bulletin\.mjs["']?\s+(?:remember|forget|nothing|memory|skills?|skill-save|skill-drop)\b[^\n]*?--from[= ]+(?:"([^"]+)"|'([^']+)'|([^\s"'`;|&()<>]+))/g
 
 const IS_PRIVATE =
-  'The memory and skills of others are private. If you need to know something from them, ask in the forum with @User and say why. You can read your own with: memory --from <you>'
+  'The memory and skills of others are private. If you need to know something from them, ask the user with: ask, but only when that blocks your work. You can read your own with: memory --from <you>'
 
 export type Mind = {
   act: 'edit' | 'drop' | 'skill' | 'skill-drop'

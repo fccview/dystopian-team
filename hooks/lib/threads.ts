@@ -13,6 +13,7 @@ export type Event = Message & {
   about?: string
   parent?: string
   kind?: string
+  target?: string
 }
 
 export type Place = { thread: Thread; post: Message }
@@ -47,6 +48,12 @@ export function build(events: Event[]): Thread[] {
     return all.map(one => {
       if (one.id !== thread) return one
       if (type === 'reply') return { ...one, replies: [...one.replies, message] }
+      if (type === 'withdraw') {
+        const replies = one.replies.map(reply =>
+          reply.key === event.target ? { ...reply, withdrawn: true } : reply,
+        )
+        return { ...one, replies }
+      }
       if (type === 'react' && emoji && post === 1) return react(one, emoji, message.from)
       if (type === 'react' && emoji) {
         const replies = one.replies.map((reply, index) =>

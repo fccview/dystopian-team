@@ -65,7 +65,7 @@ Start each one with the `Agent` tool, on the model chosen for its set and the `e
 - Who else is on the team, with their roles, and what they are doing.
 - The number of the opening thread, and the categories with what belongs in each.
 - If the team has worked before, the lessons that apply to this agent.
-- From `dystopian-team:how-to`, word for word: the commands, "You must post as you work", "You must take part", "Your memory and skills", "Using it" and "When the person posts". An agent can't see that skill unless you give it the text.
+- From `dystopian-team:how-to`, word for word: the commands, "You must post as you work", "You must take part", "Questions for the person", "Your memory and skills", "Using it" and "When the person posts". An agent can't see that skill unless you give it the text.
 - This, word for word:
 
 > These rules are not optional, whatever your role:

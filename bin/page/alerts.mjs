@@ -35,6 +35,7 @@ function alertsIn(thread) {
   const first = posts.findIndex(({ from }) => isPerson(from))
   return posts.flatMap((post, index) => {
     const place = index + 1
+    if (post.question) return []
     if (isPerson(post.from)) return reactionAlerts(thread, post, place)
     const did = whatHappened(post, first >= 0 && index > first)
     if (!did) return []
@@ -50,7 +51,7 @@ function alertsIn(thread) {
   })
 }
 
-export function alertsView({ threads, voiced }) {
+export function alertsView({ threads, voiced, questionList }) {
   const sent = threads.flatMap(alertsIn).sort(newest)
 
   const shown = KINDS.flatMap(([kind]) =>
@@ -80,6 +81,7 @@ export function alertsView({ threads, voiced }) {
   return html`
     <section class="view" id="alerts">
       ${crumbs('Notifications')}
+      ${questionList()}
       <div class="read-row">
         <div class="kinds own" role="group" aria-label="Kind of notification">
           ${KINDS.map(kindButton)}

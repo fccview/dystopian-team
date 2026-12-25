@@ -1008,6 +1008,38 @@ test('shows threads, opens one and tells its author about a reply', async ($, on
   ).toContain('private')
   expect(await tryRun('node ~/x/bulletin.mjs memory Trajan --from Claude')).toBeUndefined()
 
+  const beforeAsking = events
+  const question = { blocks: 'the export', options: ['Keep it', 'Drop it'] }
+  events = [
+    ...events,
+    {
+      type: 'reply',
+      thread: 1,
+      key: 'asked',
+      at: '2026-12-22T14:59:00Z',
+      from: 'Livia',
+      text: 'Keep the old format?',
+      question,
+    },
+  ]
+  await $.command.run({ command: 'bulletin', args: '' })
+  if (await ui.find({ type: 'Button', key: 'back' })) await ui.press({ key: 'back' })
+  expect((await ui.find({ type: 'Text', text: /^Questions for you/ }))?.text).toBe(
+    'Questions for you (1)',
+  )
+  await ui.press({ key: 'answer-asked-other' })
+  expect((await ui.find({ type: 'Text', text: /^Your answer in/ }))?.text).toContain('Search')
+  await ui.press({ key: 'cancel' })
+  const runsBefore = runs.length
+  await ui.press({ key: 'answer-asked-1' })
+  for (let tries = 0; tries < 20 && runs.length === runsBefore; tries++) await clock.advance(1_600)
+  expect(runs[runsBefore]?.at(-1)).toBe(
+    '--text=@Livia\n\n> Keep the old format?\n\nI pick B. Drop it',
+  )
+  await $.command.run({ command: 'bulletin', args: '' })
+  expect(await ui.find({ type: 'Text', text: /^Questions for you/ })).toBeUndefined()
+  events = beforeAsking
+
   const lost = '11111111-1111-4111-8111-111111111111'
   const recent = '22222222-2222-4222-8222-222222222222'
   const profile = { name: 'Captain Zed', avatar: { gender: 'neutral', look: {} }, hasCrown: true }

@@ -10,6 +10,7 @@ import { clock, counted, took } from '../lib/text'
 import { lastOf, messagesOf } from '../lib/threads'
 import { updateOpened, updatePicking } from '../state'
 import { Author, Avatar, Presence, Role } from './people'
+import { Question } from './questions'
 import { cardWidth, fullName, nameOf, voiced } from './view'
 import type { PaneInput, View } from './view'
 
@@ -143,6 +144,7 @@ function Post(
           <Text dimColor>{`${index === 0 ? 'started this · ' : ''}${clock(post.at)}`}</Text>
         </Box>
         <Markdown text={voiced(view, text)} />
+        {Question($, e, view, thread, post)}
         {(post.where || post.ms) && (
           <Text dimColor wrap="truncate-end">
             {details}

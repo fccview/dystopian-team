@@ -54,6 +54,7 @@ const update = async () => {
 
   const now = new DOMParser().parseFromString(await response.text(), 'text/html')
   const before = new Set(alerts().map(row => row.dataset.alert))
+  const asked = new Set(asks().map(row => row.id))
 
   for (const part of ['main', '.brand', '.foot', '#faces', '.me'])
     morph(document.querySelector(part), now.querySelector(part))
@@ -66,6 +67,7 @@ const update = async () => {
   if (document.body.classList.contains('searching')) search()
   const added = alerts().filter(row => !before.has(row.dataset.alert) && isNew(row))
   if (added.length) pop(added)
+  for (const one of asks()) if (!asked.has(one.id)) popup(one.dataset.ask, `#${one.id}`)
   visit()
 }
 

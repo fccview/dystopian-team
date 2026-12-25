@@ -31,6 +31,7 @@ const LIVE = [
   'staff',
   'shouts',
   'memory',
+  'questions',
   'alerts',
   'profile',
   'updates',

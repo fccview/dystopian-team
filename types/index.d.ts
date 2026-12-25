@@ -1,5 +1,7 @@
 export type Picture = { path: string; width: number; height: number; alt: string }
 
+export type Question = { blocks: string; options: string[] }
+
 export type Message = {
   key?: string
   at: string
@@ -10,6 +12,8 @@ export type Message = {
   images?: Picture[]
   reactions?: Record<string, string[]>
   everyone?: boolean
+  question?: Question
+  withdrawn?: boolean
 }
 
 export type Thread = Message & {
@@ -38,6 +42,7 @@ export type Writing = {
   id?: number
   title?: string
   last?: string
+  start?: string
   draft?: string
   round?: number
   isFilling?: boolean

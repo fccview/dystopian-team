@@ -12,6 +12,7 @@ export const live = {
   moments: [] as Moment[],
   kept: new Map<string, string>(),
   steps: new Map<string, number>(),
+  asked: new Set<string>(),
   draft: '',
   searched: '',
   outbox: [] as Job[],

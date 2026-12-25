@@ -18,6 +18,7 @@ import {
 } from '../state'
 import { NewThread, Usage } from './parts'
 import { Avatar, Role } from './people'
+import { Questions } from './questions'
 import { Results, SearchBox } from './search'
 import { Shoutbox } from './shoutbox'
 import { showThread } from './show'
@@ -242,6 +243,7 @@ export async function Forum($: EngineInterface, e: PaneInput, view: View) {
     <Box flexDirection="column" paddingX={1}>
       {Header($, e, view)}
       {Usage($, e, view)}
+      {Questions($, e, view)}
       {await Shoutbox($, e)}
       {await SearchBox($, e, view, isSearching)}
       {Sections($, e, place)}

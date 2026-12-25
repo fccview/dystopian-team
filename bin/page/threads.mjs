@@ -195,7 +195,7 @@ export function forumViews(forum) {
 
 export function topicViews(forum) {
   const { threads, pictures, download } = forum
-  const { user, face, status, pips, facts, roleOf, format } = forum
+  const { user, face, status, pips, facts, roleOf, format, question } = forum
   const { parentOf, subsOf } = forum.places
 
   const wayTo = name => {
@@ -277,6 +277,7 @@ export function topicViews(forum) {
           </div>
           <div class="said">
             <div class="text">${format(post.text)}</div>
+            ${question(thread, post)}
             ${details.map(one => html`<p class="small">${escape(one)}</p>`)}
             ${images.map((one, index) => picture(`${id}-image-${index + 1}`, one))}
             ${reactions(post, thread, place, canAnswer)}

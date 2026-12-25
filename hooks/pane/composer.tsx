@@ -255,13 +255,13 @@ function MessageInput(
 
 async function WriteMessage($: EngineInterface, e: PaneInput, writing: Writing, place: string) {
   const { Box, Text, Button } = $.ui.resolve(e)
-  const { id, title, last, meme, draft, isFilling } = writing
+  const { id, title, last, meme, draft, isFilling, start = '' } = writing
   const isNewThread = id === undefined
   const isTitle = isNewThread && !title
   const post = async (text: string) => {
     if (!text && !meme) return
     if (isNewThread) await startAsPerson($, String(title), text, writing)
-    else await replyAsPerson($, id, text, meme)
+    else await replyAsPerson($, id, `${start}${text}`, meme)
   }
   const send = (text: string) => post(text).catch(() => void $.ui.toast(NOT_PASSED_ON))
   const tags = isTitle ? null : await readTagging($)
@@ -272,7 +272,9 @@ async function WriteMessage($: EngineInterface, e: PaneInput, writing: Writing, 
         <Text color="suggestion">‹ back without sending</Text>
       </Button>
       <Text bold wrap="wrap">
-        {isNewThread ? (title ?? 'New thread') : `Reply to: ${title}`}
+        {isNewThread
+          ? (title ?? 'New thread')
+          : `${start ? 'Your answer in' : 'Reply to'}: ${title}`}
       </Text>
       {last && (
         <Text dimColor wrap="wrap">
