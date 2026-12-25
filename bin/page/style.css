@@ -2334,38 +2334,41 @@ td .staff {
   }
 }
 
-.tabs .waiting {
-  margin-left: 7px;
-  padding: 1px 7px;
-  border-radius: 9px;
-  background: var(--note);
-  color: var(--note-ink);
-  font-size: 11px;
-  text-shadow: none;
+.waiting {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: 8px;
+  vertical-align: bottom;
 }
 
-.asks {
-  border: 2px solid var(--accent);
+.waiting .icon {
+  stroke-width: 1.5;
+}
+
+.asks > h3 {
+  background: linear-gradient(var(--active-top), var(--active-bottom));
 }
 
 .asks > h3 span {
   display: block;
+  margin-top: 2px;
   font-size: 11px;
   font-weight: normal;
 }
 
 .ask-row {
-  padding: 13px;
-  background: var(--note);
-  color: var(--note-ink);
+  padding: 12px;
+  background: var(--panel);
+  scroll-margin-top: 12px;
+}
+
+.ask-row:nth-of-type(even) {
+  background: var(--panel-alternate);
 }
 
 .ask-row + .ask-row {
-  border-top: 1px solid var(--note-line);
-}
-
-.ask-row .small {
-  color: inherit;
+  border-top: 1px solid var(--row-line);
 }
 
 .ask-who {
@@ -2383,22 +2386,18 @@ td .staff {
 
 .ask {
   margin-top: 10px;
+  font-size: 12px;
 }
 
 .post .ask {
-  padding: 10px 13px;
-  border: 1px solid var(--note-line);
-  border-radius: 3px;
-  background: var(--note);
-  color: var(--note-ink);
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--panel);
 }
 
 .ask p {
   margin: 0;
-}
-
-.ask .small {
-  color: inherit;
 }
 
 .ask-options {

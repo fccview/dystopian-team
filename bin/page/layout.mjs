@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { counted, dateOf, escape, html, show } from './html.mjs'
 import { favicon, logo } from './logo.mjs'
 import { meButton, meDialog } from './me.mjs'
+import { QUESTION } from './parts.mjs'
 import { iconStyles } from './text.mjs'
 
 const LIMITS = { five_hour: '5 hours', seven_day: 'Week' }
@@ -93,7 +94,7 @@ function tabs(forum) {
       <a href="#members">Members</a>
       ${teams.length > 0 && '<a href="#teams">Teams</a>'}
       ${download && '<a href="#memory">Memory</a>'}
-      ${download && '<a class="alerts-tab" href="#alerts">Notifications</a>'}
+      ${download && html`<a class="alerts-tab" href="#alerts"><span class="label">Notifications</span><span class="waiting" hidden>${QUESTION}<b></b></span></a>`}
       <a href="#attachments">Attachments</a>
       ${download && '<span class="light" role="status">Connecting</span>'}
       ${download && meButton(forum)}

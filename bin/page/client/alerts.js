@@ -50,10 +50,12 @@ const drawAlerts = () => {
   drawPages(pager, page, pages, turn, ['Newer', 'Older'])
   readAll.disabled = !count
   const waiting = asks().length
-  tab.textContent = count ? `Notifications (${count})` : 'Notifications'
-  if (waiting)
-    tab.append(make('b', 'waiting', `${waiting} ${waiting === 1 ? 'question' : 'questions'}`))
-  tab.classList.toggle('has-new', count > 0)
+  const mark = tab.querySelector('.waiting')
+  tab.querySelector('.label').textContent = count ? `Notifications (${count})` : 'Notifications'
+  mark.hidden = !waiting
+  mark.querySelector('b').textContent = waiting
+  mark.title = waiting === 1 ? '1 question for you' : `${waiting} questions for you`
+  tab.classList.toggle('has-new', count + waiting > 0)
   document.title = (count + waiting ? `(${count + waiting}) ` : '') + name
 }
 

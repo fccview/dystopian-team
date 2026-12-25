@@ -42,6 +42,11 @@ export const SMILEY = icon(
   'M9.6 2.7a5.8 5.8 0 1 0 3.9 4.6M5.2 9.6a2.9 2.9 0 0 0 4.9 0M5.7 6.4v.5M9.5 6.4v.5M13 1.4v4M11 3.4h4',
 )
 
+export const QUESTION = icon(
+  'question',
+  'M8 1.8a6.2 6.2 0 1 0 0 12.4A6.2 6.2 0 0 0 8 1.8M6.1 6.4a1.9 1.9 0 1 1 2.9 1.6c-.7.4-1 .8-1 1.5M8 11.4v.1',
+)
+
 export const sendRow = label => html`
   <div class="send">
     <button type="button" class="button">${label}</button>

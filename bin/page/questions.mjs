@@ -39,7 +39,7 @@ export function questionParts(forum) {
     const canAnswer = download && isOpen(thread, post)
     const { blocks, options } = post.question
     return html`
-      <div class="ask${canAnswer && ' waiting'}">
+      <div class="ask">
         <p><b>Blocked until answered:</b> ${inline(forum.voiced(blocks))}</p>
         ${canAnswer && choices(thread, post)}
         <ul class="ask-options${canAnswer && ' locked'}">
