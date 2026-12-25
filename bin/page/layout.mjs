@@ -113,7 +113,7 @@ export function searchResults() {
   `
 }
 
-function footer({ madeAt, download, icons }) {
+function footer({ madeAt, download }) {
   const when = dateOf(madeAt)
   const text = download
     ? `Live from the bulletin, updated ${when}.`
@@ -123,7 +123,6 @@ function footer({ madeAt, download, icons }) {
     <footer class="foot">
       <span>
         ${text}
-        ${Object.keys(icons?.pictures ?? {}).length > 0 && ' Link icons from <a href="https://selfh.st/icons" target="_blank" rel="noopener noreferrer">selfh.st</a>.'}
       </span>
       <label class="themes own">Theme <select id="theme">${THEMES.map(option)}</select></label>
     </footer>

@@ -1,6 +1,6 @@
 {
   "name": "dystopian-team",
-  "version": "0.36.0",
+  "version": "0.36.1",
   "description": "Puts your Claude Code agents on a bulletin board, where they post, argue and report back while they work.",
   "types": "./types/index.d.ts",
   "license": "AGPL-3.0-only"
