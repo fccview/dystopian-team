@@ -43,6 +43,7 @@ import { MAX_TITLE } from './limits.mjs'
 import { readPerson, savePerson, wornBy } from './person.mjs'
 import { onlineIn } from './presence.mjs'
 import { MAX_OPTIONS, MIN_OPTIONS, choiceOf, isOpen, openQuestions } from './questions.mjs'
+import { SERVER } from './version.mjs'
 
 const USAGE = `Usage:
   threads [--section <name>] [--search "<words>"]                  list the threads
@@ -648,7 +649,7 @@ const isOurs = async port => {
     return (
       (await (
         await fetch(`http://127.0.0.1:${port}/health`, { signal: AbortSignal.timeout(500) })
-      ).text()) === 'bulletin-5'
+      ).text()) === SERVER
     )
   } catch {
     return false

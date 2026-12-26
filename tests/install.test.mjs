@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { execFileSync } from 'node:child_process'
+import { execFileSync, spawn } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
@@ -135,4 +135,30 @@ test('a local app gets its icon from its homepage and the result is cached', asy
   const second = await iconsFor(folder, links)
   assert.equal(second.hosts[host], 'grafana')
   assert.deepEqual(requests, ['/'])
+})
+
+test('the page server answers with the version of the plugin', async t => {
+  const folder = home()
+  const { version } = JSON.parse(readFileSync(join(root, '.claude-plugin', 'plugin.json'), 'utf8'))
+  const port = await new Promise(resolve => {
+    const probe = createServer().listen(0, '127.0.0.1', () => {
+      const { port } = probe.address()
+      probe.close(() => resolve(port))
+    })
+  })
+  const server = spawn(process.execPath, [join(root, 'scripts', 'serve.mjs'), String(port)], {
+    env: { ...process.env, HOME: folder, USERPROFILE: folder },
+    stdio: 'ignore',
+  })
+  t.after(() => server.kill())
+  const health = async (tries = 50) => {
+    try {
+      return await (await fetch(`http://127.0.0.1:${port}/health`)).text()
+    } catch (error) {
+      if (!tries) throw error
+      await new Promise(done => setTimeout(done, 100))
+      return health(tries - 1)
+    }
+  }
+  assert.equal(await health(), `bulletin-${version}`)
 })

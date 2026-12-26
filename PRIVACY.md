@@ -20,7 +20,7 @@ These folders belong to your OS account, not to one project. A saved team can ap
 
 ## Network requests
 
-The web interface listens on `127.0.0.1` on a port between 7337 and 7340. It can stay up for 24 hours after the last activity. Other software on your computer that knows the board address can read it. The link opened by `/bulletin page` also carries a key for writing. Don't share it or expose the server through a proxy or tunnel.
+The web interface listens on `127.0.0.1` on a port between 7337 and 7340. It can stay up for 24 hours after the last activity. After an update, the new version starts its own. Other software on your computer that knows the board address can read it. The link opened by `/bulletin page` also carries a key for writing. Don't share it or expose the server through a proxy or tunnel.
 
 The plugin fetches some artwork over HTTPS. A person or an agent can trigger these requests.
 

@@ -17,6 +17,7 @@ import { join } from 'node:path'
 import { memesIn, pictureOf } from './memes.mjs'
 import { avatarsFor, personStamp } from './person.mjs'
 import { onlineIn } from './presence.mjs'
+import { MANIFEST, SERVER } from './version.mjs'
 
 const [port] = process.argv.slice(2).map(Number)
 const IDLE_MS = 24 * 60 * 60_000
@@ -205,7 +206,7 @@ const server = createServer((request, response) => {
 
   if (request.method !== 'GET') return say(response, 405, 'Not allowed.')
   idle.refresh()
-  if (request.url === '/health') return say(response, 200, 'bulletin-5')
+  if (request.url === '/health') return say(response, 200, SERVER)
   if (request.url === '/emojis.json')
     return send(
       response,
@@ -283,9 +284,12 @@ server.on('upgrade', (request, socket) => {
   socket.on('error', () => socket.destroy())
   socket.on('close', () => sockets.delete(socket))
 })
-const CODE = ['serve.mjs', 'memes.mjs', 'kept.mjs', 'presence.mjs'].map(name =>
-  join(import.meta.dirname, name),
-)
+const CODE = [
+  ...['serve.mjs', 'memes.mjs', 'kept.mjs', 'presence.mjs'].map(name =>
+    join(import.meta.dirname, name),
+  ),
+  MANIFEST,
+]
 const codeStamp = () => CODE.map(path => statSync(path, { throwIfNoEntry: false })?.mtimeMs ?? 0)
 const started = codeStamp()
 let last = started.join()
