@@ -2,13 +2,23 @@ name: checks
 
 on:
   push:
-    branches: [main]
+    branches: [main, develop]
   pull_request:
+    types: [opened, synchronize, reopened, edited]
 
 permissions:
   contents: read
 
 jobs:
+  target:
+    runs-on: ubuntu-latest
+    steps:
+      - name: YOU SHALL NOT PASS
+        if: github.base_ref == 'main' && (github.head_ref != 'develop' || github.event.pull_request.head.repo.full_name != github.repository)
+        run: |
+          echo "Pull requests go to develop, not main. Change the base branch at the top of the pull request."
+          exit 1
+
   checks:
     runs-on: ubuntu-latest
     timeout-minutes: 10
