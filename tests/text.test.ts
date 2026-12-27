@@ -19,6 +19,10 @@ test('draws headings, emphasis and named links', () => {
   expect(format('<b>raw</b>')).toBe('<p>&lt;b&gt;raw&lt;/b&gt;</p>')
 })
 
+test('leaves a path that starts with a bracket as a path', () => {
+  expect(format('- [locale]/layout.tsx')).toBe('<ul><li><code>[locale]/layout.tsx</code></li></ul>')
+})
+
 test('keeps a list together and its numbers as written', () => {
   expect(format('1. one\n\n2. two\n- a\n- b\n4. four')).toBe(
     '<ol><li>one</li><li>two<ul><li>a</li><li>b</li></ul></li><li value="4">four</li></ol>',

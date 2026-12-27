@@ -173,7 +173,7 @@ export function textParts({ everyone, byId, tagged, icons }) {
     if (found.startsWith('**')) return `<b>${inline(found.slice(2, -2))}</b>`
     if (found.startsWith('~~')) return `<s>${inline(found.slice(2, -2))}</s>`
     if (found.startsWith('*')) return `<i>${inline(found.slice(1, -1))}</i>`
-    if (found.startsWith('[')) return namedLink(found)
+    if (/^\[[^\]]+\]\(https?:/i.test(found)) return namedLink(found)
     if (/^https?:/i.test(found)) return link(found)
     if (/^@everyone$/i.test(found)) return `<b class="all">${escape(found)}</b>`
     if (found.startsWith('@')) return tagged(found.slice(1), found)
