@@ -21,7 +21,7 @@ import { MAX_FILE_BYTES, fileAt, saveUpload, teamFileAt } from './files.mjs'
 import { memesIn, pictureOf } from './memes.mjs'
 import { avatarsFor, faceFor, personStamp, stylesFor } from './person.mjs'
 import { boardFor, boardsIn, cookieFor, readPhone } from './phone.mjs'
-import { filesOfPorts, portOfBoard } from './port.mjs'
+import { filesOfPorts, folderFor, portIn, portOfBoard } from './port.mjs'
 import { onlineIn } from './presence.mjs'
 import { PORTS, isOutdated } from './servers.mjs'
 import { MANIFEST, SERVER } from './version.mjs'
@@ -38,7 +38,9 @@ const LIVE = /^\/([0-9a-f-]{36})\/live$/
 const ID = /^[0-9a-f-]{36}$/
 const WAIT_MS = 20_000
 const MAX_BYTES = 64 * 1024
-const FOLDER = join(homedir(), '.claude', 'bulletins')
+const boardPort = portIn(process.env)
+const portFolder = folderFor(boardPort)
+const FOLDER = join(portFolder, 'bulletins')
 const WEB = join(FOLDER, 'web')
 const MEMES = join(FOLDER, 'memes')
 const MEME = /^\/memes\/([\w-]+)\.jpg$/
@@ -50,6 +52,7 @@ const PHONE = /^\/p\/([\w-]{22})$/
 const MONTH = 30 * 24 * 60 * 60
 
 const HEADERS = {
+  'x-dystopian-port': boardPort.id,
   'cache-control': 'no-store',
   'content-security-policy': `default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self' ${run ? 'ws: wss:' : HOSTS.map(host => `ws://${host}`).join(' ')}; frame-ancestors 'none'`,
   'referrer-policy': 'no-referrer',
@@ -94,7 +97,7 @@ const pathOf = board => join(FOLDER, `${board}.jsonl`)
 const usageStamp = () =>
   statSync(join(FOLDER, 'usage.json'), { throwIfNoEntry: false })?.mtimeMs ?? 0
 const teamStamp = () =>
-  statSync(join(homedir(), '.claude', 'forum-teams'), { throwIfNoEntry: false })?.mtimeMs ?? 0
+  statSync(join(portFolder, 'forum-teams'), { throwIfNoEntry: false })?.mtimeMs ?? 0
 
 const stampOf = board => {
   try {

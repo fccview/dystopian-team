@@ -128,6 +128,7 @@ export default {
 
     await server.shell.hook('create.before', event => {
       event.env.CLAUDE_CODE_SESSION_ID = ''
+      event.env.DYSTOPIAN_PORT = PORT.id
     })
 
     await server.rpc.register(FORUM, {

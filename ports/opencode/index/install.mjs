@@ -13,6 +13,7 @@ import { homedir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import { PORT } from '../port.mjs'
 import { skillsFor } from '../../../scripts/skills.mjs'
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '../../..')
@@ -56,7 +57,7 @@ const textOf = path => (existsSync(path) ? readFileSync(path, 'utf8') : '')
 const isOurs = folder => textOf(join(folder, STAMP)).startsWith(`${PLUGIN}@`)
 
 const target = join(config, 'plugins', PLUGIN)
-const skills = skillsFor(target).map(skill => ({
+const skills = skillsFor(target, PORT.id).map(skill => ({
   ...skill,
   folder: join(config, 'skills', skill.name),
 }))

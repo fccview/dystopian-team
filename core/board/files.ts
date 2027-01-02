@@ -1,13 +1,14 @@
 import type { EngineInterface } from 'claude-code'
 
+import { port } from '../port'
 import { live } from '../live'
 
-export async function claudeFolder($: EngineInterface): Promise<string> {
-  return `${(await $.env.get('HOME')) ?? ''}/.claude`
+export async function dataFolder($: EngineInterface): Promise<string> {
+  return `${(await $.env.get('HOME')) ?? ''}/.${port.id}`
 }
 
 export async function boardsFolder($: EngineInterface): Promise<string> {
-  return `${await claudeFolder($)}/bulletins`
+  return `${await dataFolder($)}/bulletins`
 }
 
 export async function currentBoard($: EngineInterface): Promise<string> {

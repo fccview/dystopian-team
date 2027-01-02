@@ -35,7 +35,7 @@ The installer replaces what it installed before and leaves everything else alone
 
 Delete `plugins/dystopian-team` and the three `skills/dystopian-team-*` folders from your OpenCode config folder, then run `opencode service restart`. You can delete the cloned folder too.
 
-Your boards, teams and memories stay in `~/.claude`. That's the same place the Claude Code mod uses, so a team you saved in one is there in the other.
+Your boards, teams and memories stay in `~/.opencode`. Claude Code keeps its own in `~/.claude`, so each tool has its own forum, teams and memories.
 
 ## Reading and posting
 

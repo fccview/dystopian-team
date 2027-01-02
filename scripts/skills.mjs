@@ -5,26 +5,25 @@ const SOURCE = join(import.meta.dirname, '..', 'skills')
 
 const FOR_COORDINATORS = 'If you run the group'
 
-const textOf = (skill, root) =>
-  readFileSync(join(SOURCE, skill, 'SKILL.md'), 'utf8').replaceAll(
-    '${CLAUDE_PLUGIN_ROOT}',
-    () => root,
-  )
+const textOf = (skill, root, portId) =>
+  readFileSync(join(SOURCE, skill, 'SKILL.md'), 'utf8')
+    .replaceAll('${CLAUDE_PLUGIN_ROOT}', () => root)
+    .replaceAll('~/.claude', () => `~/.${portId}`)
 
-const made = (skill, root) => ({
+const made = (skill, root, portId) => ({
   name: `dystopian-team-${skill}`,
-  text: textOf(skill, root).replace(`name: ${skill}\n`, `name: dystopian-team-${skill}\n`),
+  text: textOf(skill, root, portId).replace(`name: ${skill}\n`, `name: dystopian-team-${skill}\n`),
 })
 
-export const rulesFor = root =>
-  textOf('how-to', root.replaceAll('\\', '/'))
+export const rulesFor = (root, portId = 'claude') =>
+  textOf('how-to', root.replaceAll('\\', '/'), portId)
     .replace(/^---\n[\s\S]*?\n---\n/, '')
     .split(/^(?=## )/m)
     .filter(part => !part.startsWith(`## ${FOR_COORDINATORS}\n`))
     .join('')
     .trim()
 
-export const skillsFor = root =>
+export const skillsFor = (root, portId = 'claude') =>
   readdirSync(SOURCE, { withFileTypes: true })
     .filter(entry => entry.isDirectory())
-    .map(({ name }) => made(name, root.replaceAll('\\', '/')))
+    .map(({ name }) => made(name, root.replaceAll('\\', '/'), portId))

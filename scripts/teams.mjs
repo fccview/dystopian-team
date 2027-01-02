@@ -19,7 +19,7 @@ import { coordinatorFor } from './coordinator.mjs'
 import { folderOf } from './minds.mjs'
 import { BADGES } from './page/badges.mjs'
 import { readPerson } from './person.mjs'
-import { namesOfPorts, portIn, sessionIn } from './port.mjs'
+import { folderFor, namesOfPorts, portIn, sessionIn } from './port.mjs'
 
 const port = portIn(process.env)
 const { modelHelp, promotesTo, teamCommands, words } = port
@@ -72,7 +72,7 @@ const MAX_NAME = 40
 const MAX_RULES = 4_000
 const LABELS = { name: true, badge: true, rules: true }
 const OUTCOMES = ['done', 'partly', 'failed']
-const folder = join(homedir(), '.claude', 'forum-teams')
+const folder = join(folderFor(port), 'forum-teams')
 const bulletin = join(import.meta.dirname, 'bulletin.mjs')
 const [command, ...rest] = process.argv.slice(2)
 
@@ -348,7 +348,7 @@ const nicknameFor = (team, one, given) => {
     .trim()
   if (!nickname || same(nickname, one.name)) return ''
   checkName(nickname)
-  const person = readPerson(join(homedir(), '.claude', 'bulletins')).name
+  const person = readPerson(join(folderFor(port), 'bulletins')).name
   const others = team.members.filter(other => !same(other.name, one.name))
   const taken = [person, ...others.flatMap(other => [other.name, other.nickname])]
   need(
@@ -803,7 +803,7 @@ const commands = {
   start() {
     const { name, theme: newTheme, task, handling, members: given } = input()
     const session = sessionIn(process.env)
-    need(session, 'CLAUDE_CODE_SESSION_ID is not set.')
+    need(session, 'No session id is set.')
     need([name, task].every(isText), 'Give at least a name and a task.')
     const path = pathOf(name)
     const now = new Date().toISOString()

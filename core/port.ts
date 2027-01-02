@@ -13,9 +13,10 @@ export type Own = {
   start?: (given: Start) => Promise<Started>
 }
 
-export const port = { name: '', own: {} as Own }
+export const port = { id: 'claude', name: '', own: {} as Own }
 
-export function start({ name }: Port, own: Own = {}) {
+export function start({ id, name }: Port, own: Own = {}) {
+  port.id = id
   port.name = name
   port.own = own
 }

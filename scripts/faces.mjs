@@ -8,7 +8,6 @@ import {
   rmSync,
   writeFileSync,
 } from 'node:fs'
-import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { crc32, deflateSync } from 'node:zlib'
 
@@ -24,6 +23,7 @@ import { HAIRS, INK, SIDE, SKINS, canvas, hexMix, parse } from './faces/pixels.m
 import { drawRobot } from './faces/robots.mjs'
 import { inPhosphor } from './faces/terminal.mjs'
 import { drawUndead } from './faces/undead.mjs'
+import { folderIn } from './port.mjs'
 import { VERSION } from './version.mjs'
 
 const NIGHT = '#1c1b22'
@@ -748,7 +748,7 @@ const glancing = (name, gender, look, style) =>
   png(draw(name, gender, look, style, { isGlancing: true }), SCALE)
 
 export const glanceFace = (...face) =>
-  drawnOnce(join(homedir(), '.claude', 'bulletins', 'faces'), 'glance', face, glancing)
+  drawnOnce(join(folderIn(process.env), 'bulletins', 'faces'), 'glance', face, glancing)
 
 export function saveFace(folder, ...face) {
   const bytes = drawnOnce(folder, 'face', face, pictureFace)

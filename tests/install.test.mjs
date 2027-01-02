@@ -177,6 +177,10 @@ test('the page server answers with the version of the plugin', async t => {
     }
   }
   assert.equal(await health(), `bulletin-${version}`)
+  assert.equal(
+    (await fetch(`http://127.0.0.1:${port}/health`)).headers.get('x-dystopian-port'),
+    'claude',
+  )
   const session = randomUUID()
   const post = ['--from', 'Ann', '--section', 'x', '--title', 'T', '--text', 'Hi']
   run(folder, session, 'bulletin.mjs', ['new', ...post])
@@ -1047,10 +1051,11 @@ test('a post can be edited and pinned, and the old version stays under it', () =
 test('the page keeps its server, and an update takes over the port', async t => {
   const folder = home()
   const wanted = join(folder, '.claude', 'bulletins', 'page.json')
-  const listen = async (answer, canLeave) => {
+  const listen = async (answer, canLeave, portId = 'claude') => {
     const server = createServer((request, response) =>
       response
         .setHeader('connection', 'close')
+        .setHeader('x-dystopian-port', portId)
         .end(request.url === '/health' ? answer : 'Not found'),
     )
     await new Promise(done => server.listen(0, '127.0.0.1', done))
@@ -1075,8 +1080,14 @@ test('the page keeps its server, and an update takes over the port', async t => 
   const stuck = await listen('bulletin-0.1.0')
   const ours = await listen(SERVER)
   const newer = await listen('bulletin-999.0.0')
+  const foreign = await listen(SERVER, false, 'opencode')
   assert.deepEqual(await portFor({ ports: [other, stuck, ours] }), { port: ours, started: [] })
   assert.deepEqual(await portFor({ ports: [stuck, newer] }), { port: newer, started: [] })
+  assert.deepEqual(await portFor({ ports: [foreign], isUpdate: true }), { port: null, started: [] })
+  assert.equal(
+    (await fetch(`http://127.0.0.1:${foreign}/health`)).headers.get('x-dystopian-port'),
+    'opencode',
+  )
   assert.deepEqual(await portFor({ ports: [other], isUpdate: true }), { port: null, started: [] })
   assert.equal(existsSync(wanted), false)
 

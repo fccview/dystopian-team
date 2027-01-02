@@ -5,7 +5,7 @@ import { live } from '../live'
 import { same } from '../lib/names'
 import { port } from '../port'
 import { readRoles, readUsers, updateFaces, updateOnline } from '../state'
-import { boardsFolder, claudeFolder, currentBoard } from './files'
+import { boardsFolder, dataFolder, currentBoard } from './files'
 import { runBulletin } from './scripts'
 
 const BEAT_MS = 15_000
@@ -62,7 +62,7 @@ export async function drawFaces($: EngineInterface): Promise<void> {
   if (isDrawing || live.size === -1) return
   isDrawing = true
   try {
-    const teams = `${await claudeFolder($)}/forum-teams`
+    const teams = `${await dataFolder($)}/forum-teams`
     const saved = (await $.fs.exists(teams)) ? (await $.fs.stat(teams)).mtimeMs : 0
     const person = `${await boardsFolder($)}/person.json`
     const changed = (await $.fs.exists(person)) ? (await $.fs.stat(person)).mtimeMs : 0

@@ -18,7 +18,7 @@ const root = mkdtempSync(join(tmpdir(), 'dystopian-opencode-'))
 const home = join(root, 'home')
 const config = join(root, 'config')
 const plugin = join(config, 'plugins', 'dystopian-team')
-const boards = join(home, '.claude', 'bulletins')
+const boards = join(home, '.opencode', 'bulletins')
 
 const WITH_EXTENSIONS = `export async function resolve(specifier, context, next) {
   try {
@@ -72,7 +72,7 @@ test('the installer puts the plugin, every port and the skills in place', () => 
     .map(entry => entry.name)) {
     assert.ok(existsSync(join(plugin, `ports/${name}/port.mjs`)), name)
   }
-  for (const { name, text } of skillsFor(plugin)) {
+  for (const { name, text } of skillsFor(plugin, PORT.id)) {
     assert.equal(readFileSync(join(config, 'skills', name, 'SKILL.md'), 'utf8'), text)
   }
 })
@@ -438,7 +438,7 @@ test('only the words the person typed are signed', async () => {
 
 test('an OpenCode board takes nothing from Claude transcripts', () => {
   const board = boardIdFor('opencode', 'ses_titled')
-  const project = join(home, '.claude', 'projects', 'x')
+  const project = join(home, '.opencode', 'projects', 'x')
   mkdirSync(project, { recursive: true })
   writeFileSync(
     join(project, `${board}.jsonl`),
@@ -515,9 +515,12 @@ test('a forked session carries on in the forum it was forked from', async () => 
 })
 
 test('the skills speak of OpenCode, and the team list says how to choose models', () => {
-  for (const { name, text } of skillsFor(plugin)) {
+  for (const { name, text } of skillsFor(plugin, PORT.id)) {
     assert.doesNotMatch(text, /CLAUDE_|dystopian-team:|AskUserQuestion|@Claude|`Claude`/, name)
+    assert.ok(!text.includes('~/.claude'), name)
   }
+  const forumTeams = skillsFor(plugin, PORT.id).find(one => one.name.endsWith('forum-teams'))
+  assert.ok(forumTeams.text.includes('~/.opencode/forum-teams'))
   const listed = node([join(plugin, 'scripts/teams.mjs'), 'list'], {
     OPENCODE_SESSION_ID: 'ses_teams',
   })
@@ -584,7 +587,7 @@ writeFileSync(${JSON.stringify(opened)}, process.argv[2])
 
     const text = 'Two agents at most.'
     await send({ coordinator: { text } })
-    const saved = join(home, '.claude', 'forum-teams', '.settings', 'coordinator.json')
+    const saved = join(home, '.opencode', 'forum-teams', '.settings', 'coordinator.json')
     assert.equal(JSON.parse(readFileSync(saved, 'utf8')).text, text)
 
     const members = ['Ann', 'Bob', 'Cleo'].map(name => ({ name, role: 'scout', model: 'x/y' }))
@@ -596,7 +599,7 @@ writeFileSync(${JSON.stringify(opened)}, process.argv[2])
     assert.equal(started.status, 0, String(started.stderr))
     assert.match(bulletin('ses_settings', 'html', '--link', '/x'), /class="button staff mate-edit"/)
     const change = (act, name, changes) => send({ staff: { act, team: 'Rome', name, changes } })
-    const file = join(home, '.claude', 'forum-teams', 'rome.json')
+    const file = join(home, '.opencode', 'forum-teams', 'rome.json')
     const now = name =>
       JSON.parse(readFileSync(file, 'utf8')).members.find(one => one.name === name)
     await change('edit', 'Bob', { reportsTo: 'Ann', model: 'x/z' })

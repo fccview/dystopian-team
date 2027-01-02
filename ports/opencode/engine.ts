@@ -139,7 +139,12 @@ const NODE = (process.env.PATH ?? '')
   .reduce<string | undefined>((found, path) => found ?? realNode(path), undefined)
 
 function run([first = '', ...rest]: string[], stdin = '', board = ''): Promise<Ran> {
-  const env = { ...cleanEnv(), CLAUDE_CODE_SESSION_ID: '', OPENCODE_SESSION_ID: board }
+  const env = {
+    ...cleanEnv(),
+    CLAUDE_CODE_SESSION_ID: '',
+    OPENCODE_SESSION_ID: board,
+    DYSTOPIAN_PORT: PORT.id,
+  }
   if (!NODE) return Promise.resolve({ exitCode: 1, stdout: '', stderr: NO_NODE })
   return new Promise(done => {
     const child = execFile(

@@ -9,8 +9,9 @@ import {
   statSync,
   writeFileSync,
 } from 'node:fs'
-import { homedir } from 'node:os'
 import { join } from 'node:path'
+
+import { folderIn } from './port.mjs'
 
 export const SECTIONS = {
   lesson: { label: 'Lessons learned', max: 5, needs: 'thread' },
@@ -56,11 +57,10 @@ const flat = text =>
     .replace(/\s+/g, ' ')
     .trim()
 const same = (one, two) => flat(one).toLowerCase() === flat(two).toLowerCase()
-const base = join(homedir(), '.claude')
-
 export const folderOf = (name, team, board) => {
   const own = encodeURIComponent(flat(name).toLowerCase()).replaceAll('.', '%2E')
   need(own, 'Give a name.')
+  const base = folderIn(process.env)
   return team
     ? join(base, 'forum-teams', team, 'members', own)
     : join(base, 'bulletins', 'members', board, own)

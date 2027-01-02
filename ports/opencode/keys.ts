@@ -2,6 +2,7 @@ import { createHash, createPublicKey, generateKeyPairSync, sign, verify } from '
 import { appendFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
+import { PORT } from './port.mjs'
 
 export type Door = {
   isShut: boolean
@@ -12,7 +13,7 @@ export type Door = {
 
 const MOST_ASKED = 20
 
-export const boardsFolder = () => join(homedir(), '.claude', 'bulletins')
+export const boardsFolder = () => join(homedir(), `.${PORT.id}`, 'bulletins')
 
 const boardPath = (board: string) => join(boardsFolder(), `${board}.jsonl`)
 

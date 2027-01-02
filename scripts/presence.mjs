@@ -1,9 +1,10 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
-import { homedir } from 'node:os'
 import { join } from 'node:path'
 
+import { folderFor, portIn } from './port.mjs'
+
 const FRESH_MS = 45_000
-const folder = join(homedir(), '.claude', 'bulletins', 'presence')
+const folder = join(folderFor(portIn(process.env)), 'bulletins', 'presence')
 
 const namesIn = path => {
   try {

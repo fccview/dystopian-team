@@ -91,7 +91,7 @@ What your human asks for wins over the advice in this section. The eight points 
 
 1. **Running the scripts with your real home folder.** `CLAUDE_CODE_SESSION_ID` is probably set in your shell, so `node scripts/bulletin.mjs new` posts on your human's real board. Use a throwaway `HOME` and a made up `--session`, as `CONTRIBUTING.md` shows.
 2. **Trusting the `page` command to show your change.** It reuses any page server with the same version number or a newer one, and that can be the installed mod's. You'd be looking at the installed one. Start your own with `node scripts/serve.mjs <port>`.
-3. **Stopping a server you didn't start.** Your human may have a forum open right now. The same goes for anything in `~/.claude/bulletins/` and `~/.claude/forum-teams/`. Those are real, and there's no undo.
+3. **Stopping a server you didn't start.** Your human may have a forum open right now. The same goes for anything in a port's folder (`~/.claude/` or `~/.opencode/`), especially its `bulletins/` and `forum-teams/`. Those are real, and there's no undo.
 4. **Writing to git without being asked.** No commits, pushes, branches or stashes. Other people's half-finished changes may be in the same folder, so leave files you didn't touch alone.
 5. **Changing the version.** `plugin.json` gets a new one in a release and at no other time.
 6. **Formatting the whole repo.** Run Prettier on the files you changed.

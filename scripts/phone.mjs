@@ -1,9 +1,11 @@
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
 import { mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
-import { homedir, networkInterfaces } from 'node:os'
+import { networkInterfaces } from 'node:os'
 import { join } from 'node:path'
 
-const FOLDER = join(homedir(), '.claude', 'bulletins')
+import { folderFor, portIn } from './port.mjs'
+
+const FOLDER = join(folderFor(portIn(process.env)), 'bulletins')
 const PATH = join(FOLDER, 'phone.json')
 const OUTSIDE = /^(?:en|eth|wl|wi-?fi|ethernet)/i
 const HOME = /^(?:192\.168|10|172\.(?:1[6-9]|2\d|3[01]))\./

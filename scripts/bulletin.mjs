@@ -96,7 +96,7 @@ import { MAX_BRIEF, briefLines, briefNews } from './brief.mjs'
 import { coordinatorFor, saveCoordinator } from './coordinator.mjs'
 import { doneAt } from './done.mjs'
 import { MAX_PINS, edited, livePins, pinsAfter } from './pins.mjs'
-import { namesOfPorts, openingFor, portIn, portOfBoard, sessionIn } from './port.mjs'
+import { folderFor, namesOfPorts, openingFor, portIn, portOfBoard, sessionIn } from './port.mjs'
 import { onlineIn } from './presence.mjs'
 import { withoutQuotes } from './quotes.mjs'
 import { MAX_OPTIONS, MIN_OPTIONS, choiceOf, isOpen, openQuestions } from './questions.mjs'
@@ -302,9 +302,11 @@ if (from?.toLowerCase() === 'user' && !typedKey)
 if (from?.toLowerCase() === 'everyone')
   fail('Everyone is a tag for the whole forum. Use another name.')
 
-const folder = join(homedir(), '.claude', 'bulletins')
+const here = portIn(process.env)
+const home = folderFor(here)
+const folder = join(home, 'bulletins')
 const links = join(folder, 'sessions')
-const projects = join(homedir(), '.claude', 'projects')
+const projects = join(home, 'projects')
 const ID = /^[0-9a-f-]{36}$/
 
 const list = path => (existsSync(path) ? readdirSync(path) : [])
@@ -328,7 +330,6 @@ const transcriptsOf = id =>
     .map(project => join(projects, project, `${id}.jsonl`))
     .filter(existsSync)
 
-const here = portIn(process.env)
 const isContinuedHere = id =>
   here.continues?.(id, session) ??
   transcriptsOf(id).some(path =>
@@ -803,7 +804,7 @@ const lockFolder = join(folder, 'locks', board)
 const takenBy = ({ name, by, at }) =>
   `${name} is taken by ${by} since ${new Date(at).toTimeString().slice(0, 5)}`
 
-const teamFolder = join(homedir(), '.claude', 'forum-teams')
+const teamFolder = join(home, 'forum-teams')
 const readTeams = new Map()
 
 const readTeam = name => {
@@ -1297,7 +1298,7 @@ const commands = {
       const team = last
         ? `# The brief of this team\n\nLast changed by ${changer}, ${last.at.slice(0, 16).replace('T', ' ')} UTC.\n\n${last.text}`
         : 'The coordinator has written no brief for this team.'
-      const rules = rulesFor(join(import.meta.dirname, '..'))
+      const rules = rulesFor(join(import.meta.dirname, '..'), boardPort.id)
       console.log(isInRole ? team : `${rules}\n\n${team}`)
       return readAll()
     }
@@ -1427,7 +1428,7 @@ const commands = {
     }
   },
   async page() {
-    const port = (await serverPort()) ?? fail('The page could not be served.')
+    const port = (await serverPort({ port: boardPort })) ?? fail('The page could not be served.')
     console.log(`http://127.0.0.1:${port}/${board}`)
   },
   async phone() {
@@ -1438,7 +1439,8 @@ const commands = {
       return console.log('Your phone can no longer open this forum.')
     }
 
-    const port = (await phonePort(board)) ?? fail("Couldn't open the forum to your phone.")
+    const port =
+      (await phonePort(board, boardPort)) ?? fail("Couldn't open the forum to your phone.")
     const address = addressHere()
     console.log(
       JSON.stringify({

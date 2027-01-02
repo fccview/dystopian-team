@@ -1,4 +1,5 @@
 import { closeSync, existsSync, openSync, readSync, statSync } from 'node:fs'
+import { homedir } from 'node:os'
 import { join } from 'node:path'
 
 import { PORT as claude } from '../ports/claude/port.mjs'
@@ -9,7 +10,9 @@ export const KNOWN = [claude, opencode]
 const START_BYTES = 128
 const PORT_LINE = /^\{"type":"port","port":"([^"]*)"\}$/
 
-const portCalled = id => KNOWN.find(one => one.id === id) ?? claude
+export const portFor = id => KNOWN.find(one => one.id === id)
+
+const portCalled = id => portFor(id) ?? claude
 
 export const cacheChoices = KNOWN.flatMap(({ agentCache }) => agentCache)
 
@@ -21,7 +24,12 @@ export const namesOfPorts = () => KNOWN.map(one => one.name.toLowerCase())
 
 export const sessionIn = env => KNOWN.map(one => one.sessionIn(env)).find(Boolean) ?? ''
 
-export const portIn = env => KNOWN.find(one => one.sessionIn(env)) ?? claude
+export const portIn = env =>
+  portFor(env.DYSTOPIAN_PORT) ?? KNOWN.find(one => one.sessionIn(env)) ?? claude
+
+export const folderFor = port => join(homedir(), `.${port.id}`)
+
+export const folderIn = env => folderFor(portIn(env))
 
 const startOf = path => {
   if (!existsSync(path)) return ''
@@ -36,7 +44,8 @@ const startOf = path => {
 
 export const portOfBoard = (path, env) => {
   const [first] = startOf(path).split('\n', 1)
-  return first ? portCalled(PORT_LINE.exec(first)?.[1]) : portIn(env)
+  const id = PORT_LINE.exec(first)?.[1]
+  return id ? portCalled(id) : portIn(env)
 }
 
 export const openingFor = (port, path) =>

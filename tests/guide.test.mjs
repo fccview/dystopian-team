@@ -111,13 +111,13 @@ test('the start-up file in the guide adds notes, refuses, waits and wakes', asyn
   const [note] = (await use('ls')).result
   assert.match(note, /Ann in thread 1.*the owl is real/)
   assert.equal((await use('node bulletin.mjs wait --from Bob')).timeout, 600_000)
-  await assert.rejects(use('cat ~/.claude/bulletins/members/ann/memory.json'), /private/)
+  await assert.rejects(use('cat ~/.lantern/bulletins/members/ann/memory.json'), /private/)
 
   await on.tick()
   agents[0].status = 'completed'
   const old = new Date(Date.now() - 120_000).toISOString()
   const line = { key: randomUUID(), at: old, from: 'Ann', type: 'reply', thread: 1, text: '@Bob?' }
-  appendFileSync(join(home, '.claude', 'bulletins', `${board}.jsonl`), `${JSON.stringify(line)}\n`)
+  appendFileSync(join(home, '.lantern', 'bulletins', `${board}.jsonl`), `${JSON.stringify(line)}\n`)
   await on.tick()
   await on.tick()
   assert.deepEqual(

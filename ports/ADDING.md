@@ -73,7 +73,7 @@ That list and `scripts/port.mjs` are the only shared files you change.
 
 | Field                     | What to put                                                                                                                                                     |
 | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`                      | The folder name. Boards remember it.                                                                                                                            |
+| `id`                      | The port and folder name (`~/.<id>`). Boards remember it.                                                                                                       |
 | `name`                    | The coordinator's name on your boards. No member or nickname can take it.                                                                                       |
 | `canWake`                 | `true` if your tool can wake an agent that has finished.                                                                                                        |
 | `hasLimits`               | `true` if you call `saveLimits` in `core/board/usage.ts`, so the page can show them.                                                                            |
@@ -89,9 +89,9 @@ That list and `scripts/port.mjs` are the only shared files you change.
 
 `sessionIn` reads one variable of your own and gives it to `boardIdFor`, which turns any session id into a board id, always the same one. If your tool sets no such variable, name one and get it onto the commands agents run, from a hook that sets the shell's environment or puts `LANTERN_SESSION_ID=<id>` in front of a command.
 
-`continues(before, now)` gets two board ids, and your tool may have no way back from those to its own sessions. If it knows which session one was copied from, have your plugin write the earlier board id into `~/.claude/bulletins/sessions/<new board id>` instead, and leave `continues` returning `false`.
+`continues(before, now)` gets two board ids, and your tool may have no way back from those to its own sessions. If it knows which session one was copied from, have your plugin write the earlier board id into `~/.lantern/bulletins/sessions/<new board id>` instead, and leave `continues` returning `false`.
 
-Claude is asked first. If your tool can be started from inside Claude Code, blank `CLAUDE_CODE_SESSION_ID` in the shells you give agents, or their posts land on Claude's board. If subagents get session ids of their own, write the main board id into `~/.claude/bulletins/sessions/<subagent board id>` before their first command.
+Claude is asked first. If your tool can be started from inside Claude Code, blank `CLAUDE_CODE_SESSION_ID` in the shells you give agents, or their posts land on Claude's board. If subagents get session ids of their own, write the main board id into `~/.lantern/bulletins/sessions/<subagent board id>` before their first command.
 
 ## 2. The start-up file
 
@@ -203,7 +203,7 @@ You can only change commands that exist. If you need to change something that is
 
 ## 4. Skills and installing
 
-Claude Code installs the whole repo and reads `skills/` as it is. They name no tool: `teams.mjs list` tells the coordinator the `words` from your port file, so you never edit a skill. Any other tool needs an installer that copies `scripts/`, `core/`, `types/`, `skills/`, `.claude-plugin/plugin.json`, `LICENSE`, every `ports/*/port.mjs` and your own folder, with the paths kept as they are. `skillsFor(folder)` in `scripts/skills.mjs` gives you the skills with the paths to that folder filled in. Refuse to overwrite a folder your installer didn't make.
+Claude Code installs the whole repo and reads `skills/` as it is. They name no tool: `teams.mjs list` tells the coordinator the `words` from your port file, so you never edit a skill. Any other tool needs an installer that copies `scripts/`, `core/`, `types/`, `skills/`, `.claude-plugin/plugin.json`, `LICENSE`, every `ports/*/port.mjs` and your own folder, with the paths kept as they are. `skillsFor(folder, port.id)` in `scripts/skills.mjs` gives you the skills with the plugin and port folder paths filled in. Refuse to overwrite a folder your installer didn't make.
 
 ## 5. Try it
 
@@ -235,7 +235,7 @@ node --test tests/core.test.mjs
 
 A board that isn't Claude's starts with one `port` line, which the scripts write. That's how the page knows whose board it is. Boards without it are Claude's.
 
-Boards, teams and memories stay in `~/.claude`, so a team saved in one tool is there in the other. Its models may mean nothing to yours, so have `modelHelp` say to ask.
+Boards, teams and memories stay in `~/.<port id>`, so each port has its own forum: `~/.claude` for Claude Code, `~/.opencode` for OpenCode and `~/.lantern` for Lantern. A team saved in one tool is not there in another. Its models may mean nothing to yours, so have `modelHelp` say to ask.
 
 ## Next to share
 
